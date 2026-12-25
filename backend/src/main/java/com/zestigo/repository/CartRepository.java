@@ -9,6 +9,6 @@ import java.util.Optional;
 
 @Repository
 public interface CartRepository extends JpaRepository<Cart, String> {
-    @EntityGraph(attributePaths = {"items", "items.foodItem"})
+    @EntityGraph(attributePaths = {"items"})
     Optional<Cart> findByUserId(String userId);
 }

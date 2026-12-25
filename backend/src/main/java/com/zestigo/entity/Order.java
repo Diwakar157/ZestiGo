@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -26,10 +25,10 @@ public class Order {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "restaurant_id", nullable = false)
-    private Restaurant restaurant;
+    @NotBlank
+    @Size(max = 36)
+    @Column(name = "restaurant_id", nullable = false, length = 36)
+    private String restaurantId;
 
     @NotBlank
     @Size(max = 100)
@@ -67,10 +66,10 @@ public class Order {
     public Order() {
     }
 
-    public Order(String id, User user, Restaurant restaurant, String restaurantName, BigDecimal totalAmount, OrderStatus status, String address, List<OrderItem> items, Payment payment, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Order(String id, User user, String restaurantId, String restaurantName, BigDecimal totalAmount, OrderStatus status, String address, List<OrderItem> items, Payment payment, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.user = user;
-        this.restaurant = restaurant;
+        this.restaurantId = restaurantId;
         this.restaurantName = restaurantName;
         this.totalAmount = totalAmount;
         this.status = status;
@@ -102,8 +101,8 @@ public class Order {
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
 
-    public Restaurant getRestaurant() { return restaurant; }
-    public void setRestaurant(Restaurant restaurant) { this.restaurant = restaurant; }
+    public String getRestaurantId() { return restaurantId; }
+    public void setRestaurantId(String restaurantId) { this.restaurantId = restaurantId; }
 
     public String getRestaurantName() { return restaurantName; }
     public void setRestaurantName(String restaurantName) { this.restaurantName = restaurantName; }
@@ -137,7 +136,7 @@ public class Order {
     public static class OrderBuilder {
         private String id;
         private User user;
-        private Restaurant restaurant;
+        private String restaurantId;
         private String restaurantName;
         private BigDecimal totalAmount;
         private OrderStatus status = OrderStatus.PENDING_PAYMENT;
@@ -147,7 +146,7 @@ public class Order {
 
         public OrderBuilder id(String id) { this.id = id; return this; }
         public OrderBuilder user(User user) { this.user = user; return this; }
-        public OrderBuilder restaurant(Restaurant restaurant) { this.restaurant = restaurant; return this; }
+        public OrderBuilder restaurantId(String restaurantId) { this.restaurantId = restaurantId; return this; }
         public OrderBuilder restaurantName(String restaurantName) { this.restaurantName = restaurantName; return this; }
         public OrderBuilder totalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; return this; }
         public OrderBuilder status(OrderStatus status) { this.status = status; return this; }
@@ -156,7 +155,7 @@ public class Order {
         public OrderBuilder payment(Payment payment) { this.payment = payment; return this; }
 
         public Order build() {
-            return new Order(id, user, restaurant, restaurantName, totalAmount, status, address, items, payment, null, null);
+            return new Order(id, user, restaurantId, restaurantName, totalAmount, status, address, items, payment, null, null);
         }
     }
 }

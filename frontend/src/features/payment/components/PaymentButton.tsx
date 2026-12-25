@@ -1,16 +1,23 @@
 import { useState } from "react";
 import { useUser } from "@clerk/tanstack-react-start";
+import axios from "axios";
 import { toast } from "sonner";
 import { Button } from "@/components/Button";
 import { paymentService, type PaymentDto } from "../services/paymentService";
-import { loadRazorpayScript } from "../utils/razorpay";
+import {
+  getRazorpayConstructor,
+  loadRazorpayScript,
+  type RazorpayCheckoutOptions,
+  type RazorpayPaymentFailedResponse,
+  type RazorpayPaymentSuccessResponse,
+} from "../utils/razorpay";
 import { Loader2 } from "lucide-react";
 
 interface PaymentButtonProps {
   orderId: string;
   amount: number; // in Rupees
   onSuccess: (payment: PaymentDto) => void;
-  onFailure: (error: any) => void;
+  onFailure: (error: unknown) => void;
   className?: string;
   variant?: "primary" | "hero" | "secondary" | "outline" | "ghost" | "destructive";
   size?: "sm" | "md" | "lg" | "icon";
@@ -49,7 +56,7 @@ export function PaymentButton({
       const { razorpayOrderId, amount: rzpAmount, currency, razorpayKeyId } = rzpOrderResponse;
 
       // 3. Configure Razorpay checkout options
-      const options = {
+      const options: RazorpayCheckoutOptions = {
         key: razorpayKeyId,
         amount: rzpAmount,
         currency: currency,
@@ -57,7 +64,7 @@ export function PaymentButton({
         description: `Order ID: ${orderId}`,
         image: "/favicon.ico", // Or standard logo if available
         order_id: razorpayOrderId,
-        handler: async (response: any) => {
+        handler: async (response: RazorpayPaymentSuccessResponse) => {
           try {
             setLoading(true);
             toast.loading("Verifying payment signature...", { id: "verify-payment" });
@@ -70,9 +77,12 @@ export function PaymentButton({
 
             toast.success("Payment completed successfully! 🎉", { id: "verify-payment" });
             onSuccess(paymentDto);
-          } catch (err: any) {
+          } catch (err: unknown) {
             console.error("Verification error:", err);
-            toast.error(err.response?.data?.message || "Payment verification failed.", { id: "verify-payment" });
+            const message = axios.isAxiosError<{ message?: string }>(err)
+              ? err.response?.data?.message || "Payment verification failed."
+              : "Payment verification failed.";
+            toast.error(message, { id: "verify-payment" });
             onFailure(err);
           } finally {
             setLoading(false);
@@ -106,10 +116,14 @@ export function PaymentButton({
       };
 
       // 4. Open Razorpay checkout modal
-      const rzp = new (window as any).Razorpay(options);
-      
+      const RazorpayCtor = getRazorpayConstructor();
+      if (!RazorpayCtor) {
+        throw new Error("Razorpay SDK unavailable");
+      }
+      const rzp = new RazorpayCtor(options);
+
       // Handle optional payments failure directly from Razorpay UI
-      rzp.on("payment.failed", async (response: any) => {
+      rzp.on("payment.failed", async (response: RazorpayPaymentFailedResponse) => {
         console.error("Payment failed inside SDK:", response.error);
         try {
           await paymentService.failPayment({
@@ -123,7 +137,7 @@ export function PaymentButton({
 
       setLoading(false);
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Failed to initiate payment:", err);
       setLoading(false);
       onFailure(err);

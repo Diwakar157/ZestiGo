@@ -14,7 +14,6 @@ import { ClerkTokenInjector } from "../components/ClerkTokenInjector";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../context/CartContext";
-import { WishlistProvider } from "../context/WishlistContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { Navbar } from "../components/Navbar";
 import { Footer } from "../components/Footer";
@@ -86,25 +85,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Zestigo — Fresh Food Delivered Fast" },
+      { title: "Zestigo — Food Order & Delivery Management" },
       {
         name: "description",
         content:
-          "Zestigo delivers fresh meals from your favorite local restaurants, fast. Browse, order, and track in one beautiful app.",
+          "Zestigo handles customer food ordering, payments, kitchen fulfillment, and live delivery tracking.",
       },
       { name: "author", content: "Zestigo" },
-      { property: "og:title", content: "Zestigo — Fresh Food Delivered Fast" },
+      { property: "og:title", content: "Zestigo — Food Order & Delivery Management" },
       {
         property: "og:description",
-        content: "Order from top local restaurants and get it delivered in minutes.",
+        content: "Place orders, pay securely, and track delivery in real time.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Zestigo" },
-      { name: "twitter:title", content: "Zestigo — Fresh Food Delivered Fast" },
+      { name: "twitter:title", content: "Zestigo — Food Order & Delivery Management" },
       {
         name: "twitter:description",
-        content: "Order from top local restaurants and get it delivered in minutes.",
+        content: "Place orders, pay securely, and track delivery in real time.",
       },
     ],
     links: [
@@ -150,18 +149,16 @@ function RootComponent() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <CartProvider>
-            <WishlistProvider>
-              <div className="flex min-h-screen flex-col">
-                <Navbar />
-                {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-                <main className="flex-1">
-                  <Outlet />
-                </main>
-                <Footer />
-              </div>
-              <Toaster position="top-center" richColors />
-              <FloatingTracker />
-            </WishlistProvider>
+            <div className="flex min-h-screen flex-col">
+              <Navbar />
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <main className="flex-1">
+                <Outlet />
+              </main>
+              <Footer />
+            </div>
+            <Toaster position="top-center" richColors />
+            <FloatingTracker />
           </CartProvider>
         </ThemeProvider>
       </QueryClientProvider>

@@ -1,5 +1,15 @@
+import axios from "axios";
 import { apiClient } from "./apiClient";
 import type { CartItem } from "@/utils/types";
+
+export interface AddCartItemInput {
+  foodItemId: string;
+  restaurantId?: string;
+  restaurantName?: string;
+  name: string;
+  price: number;
+  quantity?: number;
+}
 
 export const cartService = {
   async getCart(): Promise<CartItem[]> {
@@ -11,20 +21,23 @@ export const cartService = {
     }
   },
 
-  async addItem(foodItemId: string, quantity = 1): Promise<CartItem[]> {
-    console.log("ADD CLICKED");
-    console.log("Food Item ID:", foodItemId);
+  async addItem(input: AddCartItemInput): Promise<CartItem[]> {
     try {
       const response = await apiClient.post<CartItem[]>("/api/cart/items", {
-        foodItemId,
-        quantity,
+        foodItemId: input.foodItemId,
+        restaurantId: input.restaurantId,
+        restaurantName: input.restaurantName,
+        name: input.name,
+        price: input.price,
+        quantity: input.quantity ?? 1,
       });
-      console.log("Cart Response:", response);
       return response.data;
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Cart Error:", error);
-      console.error("Status:", error.response?.status);
-      console.error("Response:", error.response?.data);
+      if (axios.isAxiosError(error)) {
+        console.error("Status:", error.response?.status);
+        console.error("Response:", error.response?.data);
+      }
       throw error;
     }
   },

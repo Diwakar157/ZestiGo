@@ -7,7 +7,11 @@ public class CartMapper {
     public static CartItemDto toDto(CartItem item) {
         if (item == null) return null;
         return CartItemDto.builder()
-                .food(FoodItemMapper.toDto(item.getFoodItem()))
+                .foodItemId(item.getFoodItemId())
+                .restaurantId(item.getRestaurantId())
+                .restaurantName(item.getRestaurantName())
+                .name(item.getItemName())
+                .price(item.getPrice())
                 .quantity(item.getQuantity())
                 .build();
     }

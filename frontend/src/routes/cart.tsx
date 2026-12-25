@@ -49,8 +49,8 @@ function CartPage() {
           title="Your cart is empty"
           description="Add some delicious dishes to get started."
           action={
-            <Link to="/restaurants" search={{ search: undefined, category: undefined }}>
-              <Button>Browse restaurants</Button>
+            <Link to="/">
+              <Button>Create an order</Button>
             </Link>
           }
         />
@@ -64,7 +64,7 @@ function CartPage() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px]">
         <div className="space-y-4">
           {items.map((i) => (
-            <CartItem key={i.food.id} item={i} />
+            <CartItem key={i.foodItemId} item={i} />
           ))}
         </div>
         <aside className="h-fit rounded-3xl bg-card p-6 shadow-card">

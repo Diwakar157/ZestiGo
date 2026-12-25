@@ -59,37 +59,6 @@ export async function getMonthlySales(months: number = 12): Promise<MonthlyData[
   }));
 }
 
-export async function getTopRestaurants(limit: number = 5): Promise<AnalyticsDataPoint[]> {
-  const restaurants = await prisma.restaurant.findMany({
-    take: limit,
-    orderBy: { orders: { _count: "desc" } },
-    select: { name: true, _count: { select: { orders: true } } },
-  });
-
-  return restaurants.map((r) => ({ label: r.name, value: r._count.orders }));
-}
-
-export async function getTopFoodItems(limit: number = 5): Promise<AnalyticsDataPoint[]> {
-  const items = await prisma.orderItem.groupBy({
-    by: ["foodItemId"],
-    _sum: { quantity: true },
-    orderBy: { _sum: { quantity: "desc" } },
-    take: limit,
-  });
-
-  const foodItems = await prisma.foodItem.findMany({
-    where: { id: { in: items.map((i) => i.foodItemId) } },
-    select: { id: true, name: true },
-  });
-
-  const nameMap = new Map(foodItems.map((f) => [f.id, f.name]));
-
-  return items.map((i) => ({
-    label: nameMap.get(i.foodItemId) ?? "Unknown",
-    value: i._sum.quantity ?? 0,
-  }));
-}
-
 export async function getCustomerGrowth(months: number = 12): Promise<AnalyticsDataPoint[]> {
   const startDate = new Date();
   startDate.setMonth(startDate.getMonth() - months);

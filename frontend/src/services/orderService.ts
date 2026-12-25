@@ -5,6 +5,7 @@ export interface CreateOrderPayload {
   items: CartItem[];
   total: number;
   address: string;
+  restaurantId: string;
   restaurantName: string;
   paymentMethod?: string;
 }

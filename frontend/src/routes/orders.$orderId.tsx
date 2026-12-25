@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Clock,
   MapPin,
-  CreditCard,
   ChevronRight,
   CheckCircle2,
   RotateCcw,
@@ -22,7 +21,7 @@ import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/Button";
 import { classNames, formatCurrency, formatDate } from "@/utils/format";
-import type { Order, OrderStatus } from "@/utils/types";
+import type { OrderStatus } from "@/utils/types";
 
 export const Route = createFileRoute("/orders/$orderId")({
   head: () => ({ meta: [{ title: "Order Details — Zestigo" }] }),
@@ -85,17 +84,13 @@ function OrderDetails() {
     );
   }
 
-  const isOrderActive =
-    order.status !== "DELIVERED" && order.status !== "CANCELLED";
+  const isOrderActive = order.status !== "DELIVERED" && order.status !== "CANCELLED";
 
   // Determine which timeline step we are at
   const currentIdx = timelineSteps.findIndex((s) => s.status === order.status);
 
   // Calculate bill breakdown
-  const itemsSubtotal = order.items?.reduce(
-    (sum, i) => sum + i.food.price * i.quantity,
-    0
-  ) ?? 0;
+  const itemsSubtotal = order.items?.reduce((sum, i) => sum + i.price * i.quantity, 0) ?? 0;
   const deliveryFee = 40;
   const gst = itemsSubtotal * 0.05;
 
@@ -129,9 +124,9 @@ function OrderDetails() {
     ];
 
     order.items?.forEach((item) => {
-      const name = item.food.name.padEnd(22).slice(0, 22);
+      const name = item.name.padEnd(22).slice(0, 22);
       const qty = String(item.quantity).padStart(3);
-      const price = formatCurrency(item.food.price * item.quantity).padStart(10);
+      const price = formatCurrency(item.price * item.quantity).padStart(10);
       lines.push(`  ${name} ${qty}  ${price}`);
     });
 
@@ -194,7 +189,7 @@ function OrderDetails() {
                     ? "bg-primary/20 text-primary"
                     : order.status === "CANCELLED"
                       ? "bg-destructive/20 text-destructive"
-                      : "bg-amber-500/20 text-amber-600 dark:text-amber-400"
+                      : "bg-amber-500/20 text-amber-600 dark:text-amber-400",
                 )}
               >
                 {order.status === "DELIVERED" ? (
@@ -219,9 +214,7 @@ function OrderDetails() {
               </p>
             </div>
             <div className="text-right">
-              <span className="text-xs text-muted-foreground block">
-                Total Amount
-              </span>
+              <span className="text-xs text-muted-foreground block">Total Amount</span>
               <span className="text-2xl font-black text-primary">
                 {formatCurrency(order.total)}
               </span>
@@ -234,9 +227,7 @@ function OrderDetails() {
           {/* Status Timeline */}
           {order.status !== "CANCELLED" && (
             <div className="px-6 py-7 sm:px-8">
-              <h2 className="text-base font-semibold text-foreground mb-5">
-                Order Timeline
-              </h2>
+              <h2 className="text-base font-semibold text-foreground mb-5">Order Timeline</h2>
               <div className="relative">
                 {timelineSteps.map((step, i) => {
                   const Icon = step.icon;
@@ -251,7 +242,7 @@ function OrderDetails() {
                             "flex size-10 items-center justify-center rounded-2xl border-2 shrink-0 transition-all",
                             isCompleted
                               ? "border-primary bg-primary text-primary-foreground shadow-soft"
-                              : "border-border bg-card text-muted-foreground"
+                              : "border-border bg-card text-muted-foreground",
                           )}
                         >
                           <Icon className="size-4.5" />
@@ -260,7 +251,7 @@ function OrderDetails() {
                           <div
                             className={classNames(
                               "w-0.5 flex-1 min-h-6 my-1 rounded-full transition-all",
-                              i < currentIdx ? "bg-primary" : "bg-border"
+                              i < currentIdx ? "bg-primary" : "bg-border",
                             )}
                           />
                         )}
@@ -271,9 +262,7 @@ function OrderDetails() {
                         <p
                           className={classNames(
                             "text-sm font-semibold",
-                            isCompleted
-                              ? "text-foreground"
-                              : "text-muted-foreground"
+                            isCompleted ? "text-foreground" : "text-muted-foreground",
                           )}
                         >
                           {statusLabels[step.status]}
@@ -304,12 +293,10 @@ function OrderDetails() {
               <div className="flex items-center gap-3 rounded-2xl bg-destructive/10 border border-destructive/20 p-4">
                 <XCircle className="size-6 text-destructive shrink-0" />
                 <div>
-                  <p className="text-sm font-semibold text-destructive">
-                    Order Cancelled
-                  </p>
+                  <p className="text-sm font-semibold text-destructive">Order Cancelled</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    This order was cancelled. If you were charged, a refund will
-                    be processed within 5-7 business days.
+                    This order was cancelled. If you were charged, a refund will be processed within
+                    5-7 business days.
                   </p>
                 </div>
               </div>
@@ -324,47 +311,17 @@ function OrderDetails() {
             <div className="space-y-3">
               {order.items?.map((item) => (
                 <div
-                  key={item.food.id}
+                  key={item.foodItemId}
                   className="flex items-center justify-between rounded-2xl bg-secondary/30 p-3 border border-border/30"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {item.food.image && (
-                      <img
-                        src={item.food.image}
-                        alt={item.food.name}
-                        className="size-14 rounded-xl object-cover border border-border/50 shrink-0"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        {item.food.veg !== undefined && (
-                          <span
-                            className={classNames(
-                              "flex size-4 items-center justify-center rounded-sm border",
-                              item.food.veg
-                                ? "border-green-600"
-                                : "border-red-600"
-                            )}
-                          >
-                            <span
-                              className={classNames(
-                                "size-2 rounded-full",
-                                item.food.veg ? "bg-green-600" : "bg-red-600"
-                              )}
-                            />
-                          </span>
-                        )}
-                        <h3 className="font-medium text-sm text-foreground truncate">
-                          {item.food.name}
-                        </h3>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {formatCurrency(item.food.price)} × {item.quantity}
-                      </p>
-                    </div>
+                  <div className="min-w-0">
+                    <h3 className="font-medium text-sm text-foreground truncate">{item.name}</h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {formatCurrency(item.price)} × {item.quantity}
+                    </p>
                   </div>
                   <span className="font-bold text-sm text-foreground shrink-0 ml-3">
-                    {formatCurrency(item.food.price * item.quantity)}
+                    {formatCurrency(item.price * item.quantity)}
                   </span>
                 </div>
               ))}
@@ -378,9 +335,7 @@ function OrderDetails() {
                 <MapPin className="size-4.5 text-primary" /> Delivery Address
               </h2>
               <div className="rounded-2xl bg-secondary/50 p-4 border border-border/30 text-sm">
-                <p className="text-muted-foreground leading-relaxed">
-                  {order.address}
-                </p>
+                <p className="text-muted-foreground leading-relaxed">{order.address}</p>
               </div>
             </div>
 
@@ -404,7 +359,7 @@ function OrderDetails() {
                         ? "text-primary"
                         : order.paymentStatus === "FAILED"
                           ? "text-destructive"
-                          : "text-amber-500"
+                          : "text-amber-500",
                     )}
                   >
                     {order.paymentStatus === "SUCCESS"
@@ -420,44 +375,30 @@ function OrderDetails() {
 
           {/* Bill Details */}
           <div className="px-6 py-6 sm:px-8">
-            <h2 className="text-base font-semibold text-foreground mb-3">
-              Bill Details
-            </h2>
+            <h2 className="text-base font-semibold text-foreground mb-3">Bill Details</h2>
             <div className="space-y-2.5 text-sm text-muted-foreground">
               <div className="flex justify-between">
                 <span>Items Subtotal</span>
-                <span className="text-foreground font-medium">
-                  {formatCurrency(itemsSubtotal)}
-                </span>
+                <span className="text-foreground font-medium">{formatCurrency(itemsSubtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Delivery Fee</span>
-                <span className="text-foreground font-medium">
-                  {formatCurrency(deliveryFee)}
-                </span>
+                <span className="text-foreground font-medium">{formatCurrency(deliveryFee)}</span>
               </div>
               <div className="flex justify-between">
                 <span>GST (5%)</span>
-                <span className="text-foreground font-medium">
-                  {formatCurrency(gst)}
-                </span>
+                <span className="text-foreground font-medium">{formatCurrency(gst)}</span>
               </div>
               <div className="flex justify-between border-t border-border/50 pt-3 text-base font-bold text-foreground">
                 <span>Total Bill</span>
-                <span className="text-primary">
-                  {formatCurrency(order.total)}
-                </span>
+                <span className="text-primary">{formatCurrency(order.total)}</span>
               </div>
             </div>
           </div>
 
           {/* Actions Footer */}
           <div className="px-6 py-5 sm:px-8 bg-secondary/20 flex flex-wrap items-center gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadInvoice}
-            >
+            <Button variant="outline" size="sm" onClick={handleDownloadInvoice}>
               <Download className="size-3.5" /> Download Invoice
             </Button>
             {!isOrderActive && (
@@ -468,20 +409,14 @@ function OrderDetails() {
                 disabled={reorder.isPending}
               >
                 <RotateCcw
-                  className={classNames(
-                    "size-3.5",
-                    reorder.isPending && "animate-spin"
-                  )}
+                  className={classNames("size-3.5", reorder.isPending && "animate-spin")}
                 />
                 {reorder.isPending ? "Adding to cart..." : "Reorder"}
               </Button>
             )}
             {isOrderActive && (
               <Button asChild variant="hero" size="sm">
-                <Link
-                  to="/track-order/$orderId"
-                  params={{ orderId: order.id }}
-                >
+                <Link to="/track-order/$orderId" params={{ orderId: order.id }}>
                   <MapPin className="size-3.5" /> Track Order
                   <ChevronRight className="size-3.5" />
                 </Link>

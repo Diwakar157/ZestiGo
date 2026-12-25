@@ -9,7 +9,10 @@ import { authService } from "@/services/authService";
 import { Button } from "@/components/Button";
 import { InputField } from "@/components/InputField";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { AddressMapPicker, type SelectedLocation } from "@/features/maps/components/AddressMapPicker";
+import {
+  AddressMapPicker,
+  type SelectedLocation,
+} from "@/features/maps/components/AddressMapPicker";
 import { MiniMapPreview } from "@/features/maps/components/MiniMapPreview";
 import type { Address } from "@/utils/types";
 
@@ -40,7 +43,11 @@ function Profile() {
   const [placeId, setPlaceId] = useState<string | undefined>(undefined);
   const [saving, setSaving] = useState(false);
 
-  const { data: addresses, refetch, isLoading } = useQuery({
+  const {
+    data: addresses,
+    refetch,
+    isLoading,
+  } = useQuery({
     queryKey: ["addresses"],
     queryFn: () => authService.getAddresses(),
   });
@@ -57,7 +64,14 @@ function Profile() {
     const addr = addresses?.find((a) => a.id === id);
     if (!addr) return;
     try {
-      await authService.updateAddress(id, { label: addr.label, line: addr.line, isDefault: true, latitude: addr.latitude, longitude: addr.longitude, placeId: addr.placeId });
+      await authService.updateAddress(id, {
+        label: addr.label,
+        line: addr.line,
+        isDefault: true,
+        latitude: addr.latitude,
+        longitude: addr.longitude,
+        placeId: addr.placeId,
+      });
       toast.success("Default address updated!");
       refetch();
     } catch (err) {
@@ -156,11 +170,16 @@ function Profile() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-center gap-5 rounded-4xl bg-card p-6 shadow-card">
-        <img src={user?.imageUrl} alt={user?.fullName ?? ""} className="size-20 rounded-3xl object-cover" />
+        <img
+          src={user?.imageUrl}
+          alt={user?.fullName ?? ""}
+          className="size-20 rounded-3xl object-cover"
+        />
         <div>
           <h1 className="text-2xl font-bold text-foreground">{user?.fullName}</h1>
           <p className="text-sm text-muted-foreground">
-            {user?.primaryEmailAddress?.emailAddress} • {user?.primaryPhoneNumber?.phoneNumber ?? "No phone"}
+            {user?.primaryEmailAddress?.emailAddress} •{" "}
+            {user?.primaryPhoneNumber?.phoneNumber ?? "No phone"}
           </p>
         </div>
       </div>
@@ -215,14 +234,18 @@ function Profile() {
                       <div className="flex flex-1 items-center justify-between min-w-0">
                         <div className="flex flex-col pr-4 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-foreground capitalize truncate">{addr.label}</span>
+                            <span className="font-semibold text-foreground capitalize truncate">
+                              {addr.label}
+                            </span>
                             {isDefault && (
                               <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[9px] font-bold text-primary tracking-wide">
                                 DEFAULT
                               </span>
                             )}
                           </div>
-                          <span className="text-xs text-muted-foreground mt-0.5 break-words line-clamp-2">{addr.line}</span>
+                          <span className="text-xs text-muted-foreground mt-0.5 break-words line-clamp-2">
+                            {addr.line}
+                          </span>
                         </div>
                         <div className="flex items-center gap-2.5 shrink-0">
                           {!isDefault && (
@@ -261,7 +284,10 @@ function Profile() {
           <Field label="UPI" value="aarav@okhdfcbank" />
           <Field label="Wallet" value="₹450.00 balance" />
           <div className="pt-2 text-right">
-            <Link to="/payment-history" className="text-xs font-semibold text-primary hover:underline">
+            <Link
+              to="/payment-history"
+              className="text-xs font-semibold text-primary hover:underline"
+            >
               View Transaction History →
             </Link>
           </div>

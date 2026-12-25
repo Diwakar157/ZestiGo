@@ -1,19 +1,34 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 import { toast } from "sonner";
-import { CreditCard, Home, Wallet, type LucideIcon, MapPin, Plus, Smartphone, Landmark } from "lucide-react";
+import {
+  CreditCard,
+  Home,
+  Wallet,
+  type LucideIcon,
+  MapPin,
+  Plus,
+  Smartphone,
+  Landmark,
+} from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { Button } from "@/components/Button";
 import { useCart } from "@/context/CartContext";
 import { authService } from "@/services/authService";
 import { orderService } from "@/services/orderService";
 import { classNames, formatCurrency } from "@/utils/format";
+import type { Order } from "@/utils/types";
 import { useUser } from "@clerk/tanstack-react-start";
-import { loadRazorpayScript } from "@/features/payment/utils/razorpay";
+import {
+  getRazorpayConstructor,
+  loadRazorpayScript,
+  type RazorpayCheckoutOptions,
+  type RazorpayPaymentFailedResponse,
+  type RazorpayPaymentSuccessResponse,
+} from "@/features/payment/utils/razorpay";
 import { paymentService } from "@/features/payment/services/paymentService";
-import { InputField } from "@/components/InputField";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { MiniMapPreview } from "@/features/maps/components/MiniMapPreview";
 
 export const Route = createFileRoute("/checkout")({
@@ -47,7 +62,7 @@ function Checkout() {
   const [method, setMethod] = useState("");
   const [placing, setPlacing] = useState(false);
 
-  const { data: addresses, refetch } = useQuery({
+  const { data: addresses } = useQuery({
     queryKey: ["addresses"],
     queryFn: () => authService.getAddresses(),
   });
@@ -78,7 +93,7 @@ function Checkout() {
 
   async function placeOrder() {
     setPlacing(true);
-    let createdOrder: any = null;
+    let createdOrder: Order | null = null;
     try {
       const addr = addresses?.find((a) => a.id === address);
       if (!addr) {
@@ -93,7 +108,8 @@ function Checkout() {
         items,
         total,
         address: addr.line,
-        restaurantName: items[0]?.food.name ?? "Zestigo",
+        restaurantId: items[0]?.restaurantId ?? "rest-default",
+        restaurantName: items[0]?.restaurantName ?? "Partner Kitchen",
         paymentMethod: method,
       });
       console.log("[Checkout] Step 1 DONE: Order created:", createdOrder);
@@ -113,14 +129,19 @@ function Checkout() {
       const scriptLoaded = await loadRazorpayScript();
       console.log("[Checkout] Step 2 DONE: Razorpay script loaded:", scriptLoaded);
       if (!scriptLoaded) {
-        toast.error("Failed to load Razorpay SDK. Please check your internet connection.", { id: "checkout-payment" });
+        toast.error("Failed to load Razorpay SDK. Please check your internet connection.", {
+          id: "checkout-payment",
+        });
         navigate({ to: "/payment-failure", search: { orderId: createdOrder.id, amount: total } });
         return;
       }
 
       console.log("[Checkout] Step 3: Calling create-order API for order:", createdOrder.id);
       const rzpOrderResponse = await paymentService.createRazorpayOrder(createdOrder.id);
-      console.log("[Checkout] Step 3 DONE: Razorpay order response:", JSON.stringify(rzpOrderResponse));
+      console.log(
+        "[Checkout] Step 3 DONE: Razorpay order response:",
+        JSON.stringify(rzpOrderResponse),
+      );
       const { razorpayOrderId, amount: rzpAmount, currency, razorpayKeyId } = rzpOrderResponse;
 
       console.log("[Checkout] Step 4: Building Razorpay options...", {
@@ -130,15 +151,16 @@ function Checkout() {
         order_id: razorpayOrderId,
       });
 
-      const options = {
+      const orderId = createdOrder.id;
+      const options: RazorpayCheckoutOptions = {
         key: razorpayKeyId,
         amount: rzpAmount,
         currency: currency,
         name: "Zestigo",
-        description: `Order ID: ${createdOrder.id}`,
+        description: `Order ID: ${orderId}`,
         image: "/favicon.ico",
         order_id: razorpayOrderId,
-        handler: async (response: any) => {
+        handler: async (response: RazorpayPaymentSuccessResponse) => {
           try {
             console.log("[Checkout] Payment success callback:", response);
             toast.loading("Verifying payment...", { id: "checkout-payment" });
@@ -151,12 +173,12 @@ function Checkout() {
             await clearCart();
             toast.success("Order confirmed! 🎉", { id: "checkout-payment" });
             navigate({
-              to: `/track-order/${createdOrder.id}`,
+              to: `/track-order/${orderId}`,
             });
-          } catch (err: any) {
+          } catch (err: unknown) {
             console.error("[Checkout] Verification error:", err);
             toast.error("Payment verification failed.", { id: "checkout-payment" });
-            navigate({ to: "/payment-failure", search: { orderId: createdOrder.id, amount: total } });
+            navigate({ to: "/payment-failure", search: { orderId, amount: total } });
           }
         },
         prefill: {
@@ -180,16 +202,20 @@ function Checkout() {
               console.error("[Checkout] Error reporting payment failure:", err);
             } finally {
               toast.error("Payment cancelled.", { id: "checkout-payment" });
-              navigate({ to: "/payment-failure", search: { orderId: createdOrder.id, amount: total } });
+              navigate({ to: "/payment-failure", search: { orderId, amount: total } });
             }
           },
         },
       };
 
       console.log("[Checkout] Step 5: Creating Razorpay instance and calling open()...");
-      const rzp = new (window as any).Razorpay(options);
+      const RazorpayCtor = getRazorpayConstructor();
+      if (!RazorpayCtor) {
+        throw new Error("Razorpay SDK unavailable");
+      }
+      const rzp = new RazorpayCtor(options);
 
-      rzp.on("payment.failed", async (response: any) => {
+      rzp.on("payment.failed", async (response: RazorpayPaymentFailedResponse) => {
         console.error("[Checkout] Payment failed in SDK:", response.error);
         try {
           await paymentService.failPayment({
@@ -204,14 +230,23 @@ function Checkout() {
       toast.dismiss("checkout-payment");
       rzp.open();
       console.log("[Checkout] Step 5 DONE: rzp.open() called successfully");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("[Checkout] FATAL: Failed to place order:", error);
-      console.error("[Checkout] Error details:", {
-        status: error.response?.status,
-        data: error.response?.data,
-        message: error.message,
-      });
-      toast.error(error.response?.data?.message || "Failed to place order. Please try again.", { id: "checkout-payment" });
+      const message = axios.isAxiosError<{ message?: string }>(error)
+        ? error.response?.data?.message ||
+          error.message ||
+          "Failed to place order. Please try again."
+        : error instanceof Error
+          ? error.message
+          : "Failed to place order. Please try again.";
+      if (axios.isAxiosError(error)) {
+        console.error("[Checkout] Error details:", {
+          status: error.response?.status,
+          data: error.response?.data,
+          message: error.message,
+        });
+      }
+      toast.error(message, { id: "checkout-payment" });
       setPlacing(false);
       if (createdOrder) {
         navigate({ to: "/payment-failure", search: { orderId: createdOrder.id, amount: total } });
@@ -228,7 +263,12 @@ function Checkout() {
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-lg font-semibold text-foreground">Delivery address</h2>
               <button
-                onClick={() => navigate({ to: "/profile", search: { addAddress: true, redirectBack: "/checkout" } })}
+                onClick={() =>
+                  navigate({
+                    to: "/profile",
+                    search: { addAddress: true, redirectBack: "/checkout" },
+                  })
+                }
                 className="flex items-center gap-1 rounded-lg bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20 transition-all cursor-pointer"
               >
                 <Plus className="size-3.5" /> Add New
@@ -238,8 +278,18 @@ function Checkout() {
             {!addresses || addresses.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-center">
                 <MapPin className="size-8 text-muted-foreground mx-auto mb-2" />
-                <p className="text-sm font-medium text-foreground mb-3">No delivery addresses found</p>
-                <Button size="sm" onClick={() => navigate({ to: "/profile", search: { addAddress: true, redirectBack: "/checkout" } })}>
+                <p className="text-sm font-medium text-foreground mb-3">
+                  No delivery addresses found
+                </p>
+                <Button
+                  size="sm"
+                  onClick={() =>
+                    navigate({
+                      to: "/profile",
+                      search: { addAddress: true, redirectBack: "/checkout" },
+                    })
+                  }
+                >
                   Add Address
                 </Button>
               </div>
@@ -298,11 +348,11 @@ function Checkout() {
           <h2 className="text-lg font-semibold text-foreground">Order summary</h2>
           <ul className="mt-4 space-y-2 text-sm border-b border-border pb-4">
             {items.map((i) => (
-              <li key={i.food.id} className="flex justify-between text-muted-foreground">
+              <li key={i.foodItemId} className="flex justify-between text-muted-foreground">
                 <span>
-                  {i.quantity}× {i.food.name}
+                  {i.quantity}× {i.name}
                 </span>
-                <span className="text-foreground">{formatCurrency(i.food.price * i.quantity)}</span>
+                <span className="text-foreground">{formatCurrency(i.price * i.quantity)}</span>
               </li>
             ))}
           </ul>
@@ -337,7 +387,11 @@ function Checkout() {
             disabled={!items.length || placing || !addresses?.length}
             onClick={placeOrder}
           >
-            {placing ? "Placing order..." : !addresses?.length ? "Add address to order" : "Place order"}
+            {placing
+              ? "Placing order..."
+              : !addresses?.length
+                ? "Add address to order"
+                : "Place order"}
           </Button>
         </aside>
       </div>

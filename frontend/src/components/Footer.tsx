@@ -3,11 +3,11 @@ import { Facebook, Instagram, Twitter, UtensilsCrossed } from "lucide-react";
 
 const columns = [
   {
-    title: "Company",
+    title: "Platform",
     links: [
-      { to: "/", label: "About Us" },
-      { to: "/restaurants", label: "Restaurants" },
+      { to: "/", label: "Create Order" },
       { to: "/offers", label: "Offers" },
+      { to: "/cart", label: "Cart" },
     ],
   },
   {
@@ -23,7 +23,7 @@ const columns = [
     links: [
       { to: "/profile", label: "My Profile" },
       { to: "/orders", label: "My Orders" },
-      { to: "/wishlist", label: "Wishlist" },
+      { to: "/payment-history", label: "Payments" },
     ],
   },
 ] as const;
@@ -42,7 +42,7 @@ export function Footer() {
             </span>
           </Link>
           <p className="mt-4 max-w-xs text-sm text-muted-foreground">
-            Fresh meals from your favorite local restaurants, delivered fast to your door.
+            Streamlined food order creation, secure checkout, and live delivery tracking.
           </p>
           <div className="mt-5 flex gap-3">
             {[Instagram, Twitter, Facebook].map((Icon, i) => (

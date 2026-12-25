@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/tanstack-react-start";
-import { cartService } from "@/services/cartService";
-import type { CartItem, FoodItem } from "@/utils/types";
+import { cartService, type AddCartItemInput } from "@/services/cartService";
+import type { CartItem } from "@/utils/types";
 
 interface CartContextValue {
   items: CartItem[];
   count: number;
   subtotal: number;
-  addItem: (food: FoodItem, quantity?: number) => Promise<void>;
-  removeItem: (foodId: string) => Promise<void>;
-  updateQuantity: (foodId: string, quantity: number) => Promise<void>;
+  addItem: (item: AddCartItemInput) => Promise<void>;
+  removeItem: (foodItemId: string) => Promise<void>;
+  updateQuantity: (foodItemId: string, quantity: number) => Promise<void>;
   clearCart: () => Promise<void>;
 }
 
@@ -22,17 +22,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isSignedIn) {
-      cartService.getCart().then(setItems).catch(() => {});
+      cartService
+        .getCart()
+        .then(setItems)
+        .catch(() => {});
     } else {
       setItems([]);
     }
   }, [isSignedIn]);
 
-  async function addItem(food: FoodItem, quantity = 1) {
-    console.log("Adding item:", food.id);
+  async function addItem(item: AddCartItemInput) {
     try {
-      const next = await cartService.addItem(food.id, quantity);
-      console.log("Cart API Response:", next);
+      const next = await cartService.addItem(item);
       setItems(next);
       toast.success("Added to cart");
     } catch (error) {
@@ -41,18 +42,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  async function removeItem(foodId: string) {
+  async function removeItem(foodItemId: string) {
     try {
-      const next = await cartService.removeItem(foodId);
+      const next = await cartService.removeItem(foodItemId);
       setItems(next);
     } catch {
       toast.error("Failed to remove item");
     }
   }
 
-  async function updateQuantity(foodId: string, quantity: number) {
+  async function updateQuantity(foodItemId: string, quantity: number) {
     try {
-      const next = await cartService.updateQuantity(foodId, quantity);
+      const next = await cartService.updateQuantity(foodItemId, quantity);
       setItems(next);
     } catch {
       toast.error("Failed to update quantity");
@@ -71,7 +72,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const { count, subtotal } = useMemo(
     () => ({
       count: items.reduce((sum, i) => sum + i.quantity, 0),
-      subtotal: items.reduce((sum, i) => sum + i.quantity * i.food.price, 0),
+      subtotal: items.reduce((sum, i) => sum + i.quantity * i.price, 0),
     }),
     [items],
   );

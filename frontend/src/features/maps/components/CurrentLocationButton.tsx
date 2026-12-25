@@ -17,8 +17,9 @@ export function CurrentLocationButton({ onLocationFound, className }: CurrentLoc
       const pos = await getCurrentPosition();
       onLocationFound(pos.lat, pos.lng);
       toast.success("Location detected!");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to get your location.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to get your location.";
+      toast.error(message);
     } finally {
       setLoading(false);
     }

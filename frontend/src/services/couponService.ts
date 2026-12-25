@@ -8,10 +8,13 @@ export const couponService = {
   },
 
   async applyCoupon(code: string, subtotal: number): Promise<{ coupon: Coupon; discount: number }> {
-    const response = await apiClient.post<{ coupon: Coupon; discount: number }>("/api/coupons/apply", {
-      code,
-      subtotal,
-    });
+    const response = await apiClient.post<{ coupon: Coupon; discount: number }>(
+      "/api/coupons/apply",
+      {
+        code,
+        subtotal,
+      },
+    );
     return response.data;
   },
 };

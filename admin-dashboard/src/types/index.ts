@@ -1,10 +1,9 @@
-import type { Order, OrderItem, Payment, Restaurant, User, DeliveryPartner, FoodItem } from "@prisma/client";
+import type { Order, OrderItem, Payment, User, DeliveryPartner } from "@prisma/client";
 
 // ─── Dashboard Types ─────────────────────────────────────
 
 export interface DashboardStats {
   totalUsers: number;
-  totalRestaurants: number;
   totalOrders: number;
   totalRevenue: number;
   pendingOrders: number;
@@ -26,20 +25,8 @@ export interface OrderStatusCount {
 
 export type OrderWithRelations = Order & {
   user: Pick<User, "id" | "name" | "email" | "avatar">;
-  restaurant: Pick<Restaurant, "id" | "name" | "imageUrl">;
-  items: (OrderItem & {
-    foodItem: Pick<FoodItem, "id" | "name" | "imageUrl" | "price">;
-  })[];
+  items: OrderItem[];
   payment: Payment | null;
-};
-
-// ─── Restaurant Types ────────────────────────────────────
-
-export type RestaurantWithStats = Restaurant & {
-  _count: {
-    orders: number;
-    foodItems: number;
-  };
 };
 
 // ─── User Types ──────────────────────────────────────────

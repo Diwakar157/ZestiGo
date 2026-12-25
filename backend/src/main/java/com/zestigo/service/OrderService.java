@@ -1,16 +1,19 @@
 package com.zestigo.service;
 
 import com.zestigo.dto.CartItemDto;
+import com.zestigo.dto.CartRequest;
 import com.zestigo.dto.CreateOrderRequest;
 import com.zestigo.dto.OrderDto;
 import com.zestigo.entity.*;
 import com.zestigo.exception.BadRequestException;
 import com.zestigo.exception.ResourceNotFoundException;
 import com.zestigo.mapper.OrderMapper;
-import com.zestigo.repository.*;
+import com.zestigo.repository.OrderRepository;
+import com.zestigo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -24,17 +27,15 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
-    private final FoodItemRepository foodItemRepository;
     private final CartService cartService;
 
-    private final java.util.concurrent.ScheduledExecutorService scheduler = 
+    private final java.util.concurrent.ScheduledExecutorService scheduler =
             java.util.concurrent.Executors.newScheduledThreadPool(2);
 
     public OrderService(OrderRepository orderRepository, UserRepository userRepository,
-                        FoodItemRepository foodItemRepository, CartService cartService) {
+                        CartService cartService) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
-        this.foodItemRepository = foodItemRepository;
         this.cartService = cartService;
     }
 
@@ -56,14 +57,12 @@ public class OrderService {
             throw new BadRequestException("Cannot place order with empty cart");
         }
 
-        // Get the first item to lookup restaurant
         CartItemDto firstItem = request.getItems().get(0);
-        FoodItem foodItem = foodItemRepository.findById(firstItem.getFood().getId())
-                .orElseThrow(() -> new ResourceNotFoundException("Food item not found: " + firstItem.getFood().getId()));
-        Restaurant restaurant = foodItem.getRestaurant();
+        String restaurantId = firstNonBlank(request.getRestaurantId(), firstItem.getRestaurantId(), "rest-default");
+        String restaurantName = firstNonBlank(request.getRestaurantName(), firstItem.getRestaurantName(), "Partner Kitchen");
 
         // Generate Order ID in ORD-XXXX format
-        String orderId = "ORD-" + (1000 + (int)(Math.random() * 9000));
+        String orderId = "ORD-" + (1000 + (int) (Math.random() * 9000));
 
         String payMethodStr = request.getPaymentMethod();
         if (payMethodStr == null) {
@@ -82,25 +81,27 @@ public class OrderService {
         Order order = Order.builder()
                 .id(orderId)
                 .user(user)
-                .restaurant(restaurant)
-                .restaurantName(restaurant.getName())
+                .restaurantId(restaurantId)
+                .restaurantName(restaurantName)
                 .totalAmount(request.getTotal())
                 .status(initialStatus)
                 .address(request.getAddress())
                 .items(new ArrayList<>())
                 .build();
 
-        // Build items
+        // Build decoupled order item snapshots
         for (CartItemDto itemDto : request.getItems()) {
-            FoodItem fi = foodItemRepository.findById(itemDto.getFood().getId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Food item not found: " + itemDto.getFood().getId()));
+            String itemId = firstNonBlank(itemDto.getFoodItemId(), UUID.randomUUID().toString(), null);
+            String itemName = firstNonBlank(itemDto.getName(), "Order Item", null);
+            BigDecimal price = itemDto.getPrice() != null ? itemDto.getPrice() : BigDecimal.ZERO;
 
             OrderItem orderItem = OrderItem.builder()
                     .id(UUID.randomUUID().toString())
                     .order(order)
-                    .foodItem(fi)
+                    .foodItemId(itemId)
+                    .itemName(itemName)
                     .quantity(itemDto.getQuantity())
-                    .priceAtPurchase(fi.getPrice())
+                    .priceAtPurchase(price)
                     .build();
 
             order.getItems().add(orderItem);
@@ -116,7 +117,6 @@ public class OrderService {
                 .currency("INR")
                 .build();
 
-        // Set payment on order so cascade persists it automatically
         order.setPayment(payment);
 
         // Save order — cascades to Payment and OrderItems
@@ -125,7 +125,6 @@ public class OrderService {
         // Clear cart immediately for Cash on Delivery (COD); online carts are cleared upon successful verification
         if (paymentMethod == PaymentMethod.COD) {
             cartService.clearCart(email);
-            // Trigger tracking simulator directly for COD since it is immediately confirmed
             simulateOrderTracking(savedOrder.getId());
         }
 
@@ -140,7 +139,6 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
-        // Verify order ownership
         if (!order.getUser().getId().equals(user.getId())) {
             throw new BadRequestException("You do not have permission to view this order");
         }
@@ -163,18 +161,22 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
-        // Verify ownership
         if (!order.getUser().getId().equals(user.getId())) {
             throw new BadRequestException("You do not have permission to reorder this order");
         }
 
-        // Add each item from the original order to the cart
         for (OrderItem item : order.getItems()) {
             try {
-                cartService.addItemToCart(email,
-                        new com.zestigo.dto.CartRequest(item.getFoodItem().getId(), item.getQuantity()));
+                cartService.addItemToCart(email, CartRequest.builder()
+                        .foodItemId(item.getFoodItemId())
+                        .restaurantId(order.getRestaurantId())
+                        .restaurantName(order.getRestaurantName())
+                        .name(item.getItemName())
+                        .price(item.getPriceAtPurchase())
+                        .quantity(item.getQuantity())
+                        .build());
             } catch (Exception e) {
-                log.warn("Could not add item {} to cart during reorder: {}", item.getFoodItem().getId(), e.getMessage());
+                log.warn("Could not add item {} to cart during reorder: {}", item.getFoodItemId(), e.getMessage());
             }
         }
 
@@ -182,18 +184,11 @@ public class OrderService {
     }
 
     public void simulateOrderTracking(String orderId) {
-        log.info("Starting Swiggy-like live order status simulation for Order ID: {}", orderId);
-        
-        // 10 seconds ➔ PREPARING
+        log.info("Starting live order status simulation for Order ID: {}", orderId);
+
         scheduler.schedule(() -> advanceStatus(orderId, OrderStatus.PREPARING), 10, java.util.concurrent.TimeUnit.SECONDS);
-        
-        // 25 seconds ➔ PICKED_UP
         scheduler.schedule(() -> advanceStatus(orderId, OrderStatus.PICKED_UP), 25, java.util.concurrent.TimeUnit.SECONDS);
-        
-        // 40 seconds ➔ OUT_FOR_DELIVERY
         scheduler.schedule(() -> advanceStatus(orderId, OrderStatus.OUT_FOR_DELIVERY), 40, java.util.concurrent.TimeUnit.SECONDS);
-        
-        // 60 seconds ➔ DELIVERED
         scheduler.schedule(() -> advanceStatus(orderId, OrderStatus.DELIVERED), 60, java.util.concurrent.TimeUnit.SECONDS);
     }
 
@@ -202,7 +197,6 @@ public class OrderService {
         try {
             Order order = orderRepository.findById(orderId).orElse(null);
             if (order != null) {
-                // Prevent advancing cancelled/delivered orders
                 if (order.getStatus() == OrderStatus.DELIVERED || order.getStatus() == OrderStatus.CANCELLED) {
                     return;
                 }
@@ -213,5 +207,11 @@ public class OrderService {
         } catch (Exception e) {
             log.error("Simulator Error: Failed to advance status for order {}: {}", orderId, e.getMessage());
         }
+    }
+
+    private static String firstNonBlank(String primary, String secondary, String fallback) {
+        if (primary != null && !primary.isBlank()) return primary.trim();
+        if (secondary != null && !secondary.isBlank()) return secondary.trim();
+        return fallback;
     }
 }

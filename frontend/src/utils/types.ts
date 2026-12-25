@@ -1,44 +1,5 @@
 // Centralized TypeScript domain models for Zestigo.
 
-export interface Category {
-  id: string;
-  name: string;
-  icon: string;
-  image: string;
-}
-
-export interface Restaurant {
-  id: string;
-  name: string;
-  cuisine: string;
-  categoryIds: string[];
-  rating: number;
-  reviews: number;
-  deliveryTime: number; // minutes
-  deliveryFee: number;
-  distance: number; // km
-  priceRange: "₹" | "₹₹" | "₹₹₹";
-  image: string;
-  banner: string;
-  address: string;
-  promoted: boolean;
-  description: string;
-}
-
-export interface FoodItem {
-  id: string;
-  restaurantId: string;
-  name: string;
-  description: string;
-  price: number;
-  image: string;
-  category: string;
-  rating: number;
-  reviews: number;
-  popular: boolean;
-  veg: boolean;
-}
-
 export interface User {
   id: string;
   name: string;
@@ -48,7 +9,11 @@ export interface User {
 }
 
 export interface CartItem {
-  food: FoodItem;
+  foodItemId: string;
+  restaurantId?: string;
+  restaurantName?: string;
+  name: string;
+  price: number;
   quantity: number;
 }
 
@@ -75,6 +40,7 @@ export interface Order {
   total: number;
   status: OrderStatus;
   createdAt: string;
+  restaurantId: string;
   restaurantName: string;
   address: string;
   paymentMethod?: string;

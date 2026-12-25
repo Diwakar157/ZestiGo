@@ -18,17 +18,17 @@ public class ContentController {
         List<Map<String, String>> testimonials = Arrays.asList(
             Map.of(
                 "name", "Aarav S.",
-                "text", "Meghana's chicken biryani in 30 minutes, piping hot. Zestigo never disappoints!",
+                "text", "Order tracking from acceptance to doorstep delivery is fast and transparent.",
                 "role", "Bengaluru"
             ),
             Map.of(
                 "name", "Sneha M.",
-                "text", "Love the festival offers and how easy it is to reorder my favourite dosa and filter coffee.",
+                "text", "Checkout, Razorpay payments, and one-tap reordering work seamlessly every time.",
                 "role", "Mumbai"
             ),
             Map.of(
                 "name", "Rohan K.",
-                "text", "Fast, fresh and desi. The wishlist keeps all my go-to biryani spots in one place.",
+                "text", "Live delivery partner updates keep me informed at every stage of my order.",
                 "role", "Delhi"
             )
         );
@@ -40,7 +40,7 @@ public class ContentController {
         List<Map<String, String>> faqs = Arrays.asList(
             Map.of(
                 "q", "How do I track my order?",
-                "a", "Open the Orders page to see a live status timeline from kitchen to your doorstep."
+                "a", "Open the Orders page to see a live status timeline from kitchen acceptance to delivery."
             ),
             Map.of(
                 "q", "How do I apply a coupon?",
@@ -48,11 +48,11 @@ public class ContentController {
             ),
             Map.of(
                 "q", "What payment methods are supported?",
-                "a", "We accept credit/debit cards, the Zestigo Wallet, and cash on delivery."
+                "a", "We accept credit/debit cards, UPI, net banking, the Zestigo Wallet, and cash on delivery."
             ),
             Map.of(
-                "q", "Can I save my favorite restaurants?",
-                "a", "Yes! Tap the heart icon on any restaurant or dish to add it to your wishlist."
+                "q", "How can I reorder a past order?",
+                "a", "Open My Orders or an order detail page and click Reorder to load those items back into your cart."
             )
         );
         return ResponseEntity.ok(faqs);

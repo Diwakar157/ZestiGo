@@ -2,7 +2,6 @@
 
 import {
   Users,
-  Store,
   ShoppingBag,
   IndianRupee,
   Clock,
@@ -30,7 +29,6 @@ import {
 
 const statCards = [
   { key: "totalUsers" as const, label: "Total Users", icon: Users, color: "text-blue-600", bg: "bg-blue-50" },
-  { key: "totalRestaurants" as const, label: "Restaurants", icon: Store, color: "text-emerald-600", bg: "bg-emerald-50" },
   { key: "totalOrders" as const, label: "Total Orders", icon: ShoppingBag, color: "text-violet-600", bg: "bg-violet-50" },
   { key: "totalRevenue" as const, label: "Revenue", icon: IndianRupee, color: "text-amber-600", bg: "bg-amber-50", isCurrency: true },
 ];
@@ -67,7 +65,7 @@ export function DashboardContent({ stats, revenueData, statusCounts, recentOrder
       </div>
 
       {/* Primary stat cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {statCards.map((card, i) => {
           const Icon = card.icon;
           const value = stats[card.key];

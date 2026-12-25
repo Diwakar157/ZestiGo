@@ -60,12 +60,7 @@ export function AddressMapPicker({
 
   const handleMapLocationChange = useCallback(
     (loc: MapLocation) => {
-      updateLocation(
-        loc.lat,
-        loc.lng,
-        loc.formattedAddress ?? address,
-        loc.placeId ?? placeId,
-      );
+      updateLocation(loc.lat, loc.lng, loc.formattedAddress ?? address, loc.placeId ?? placeId);
     },
     [updateLocation, address, placeId],
   );
@@ -158,11 +153,7 @@ export function AddressMapPicker({
             viewMode === "street" ? "hidden sm:block" : "",
           )}
         >
-          <GoogleMapPicker
-            lat={lat}
-            lng={lng}
-            onLocationChange={handleMapLocationChange}
-          />
+          <GoogleMapPicker lat={lat} lng={lng} onLocationChange={handleMapLocationChange} />
         </div>
 
         {/* Street View Panel */}

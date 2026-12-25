@@ -1,6 +1,5 @@
-// Zestigo Admin Dashboard — Prisma Schema
-// Maps to the existing zestigo_db PostgreSQL database used by the Spring Boot backend.
-// Uses @@map() and @map() to match existing snake_case table/column names.
+// Zestigo Admin Dashboard — Prisma Schema (Decoupled for Microservices)
+// Maps to the zestigo PostgreSQL database used by the Spring Boot backend.
 
 generator client {
   provider = "prisma-client-js"
@@ -49,12 +48,6 @@ enum PaymentMethod {
   UPI
 }
 
-enum RestaurantStatus {
-  ACTIVE
-  SUSPENDED
-  PENDING
-}
-
 enum VehicleType {
   BIKE
   SCOOTER
@@ -81,97 +74,25 @@ model User {
   addresses       Address[]
   cart            Cart?
   orders          Order[]
-  reviews         Review[]
-  wishlists       Wishlist[]
   deliveryPartner DeliveryPartner?
 
   @@map("users")
 }
 
 model Address {
-  id        String   @id @db.VarChar(36)
-  userId    String   @map("user_id") @db.VarChar(36)
-  label     String   @db.VarChar(50)
-  line      String   @db.Text
-  isDefault Boolean  @default(false) @map("is_default")
+  id        String    @id @db.VarChar(36)
+  userId    String    @map("user_id") @db.VarChar(36)
+  label     String    @db.VarChar(50)
+  line      String    @db.Text
+  isDefault Boolean   @default(false) @map("is_default")
   latitude  Float?
   longitude Float?
-  placeId   String?  @map("place_id") @db.VarChar(255)
+  placeId   String?   @map("place_id") @db.VarChar(255)
   createdAt DateTime? @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("addresses")
-}
-
-model Restaurant {
-  id           String           @id @db.VarChar(36)
-  name         String           @db.VarChar(100)
-  cuisine      String           @db.VarChar(255)
-  rating       Decimal          @default(0.00) @db.Decimal(3, 2)
-  reviewsCount Int              @default(0) @map("reviews_count")
-  deliveryTime Int              @map("delivery_time")
-  deliveryFee  Decimal          @map("delivery_fee") @db.Decimal(10, 2)
-  distance     Decimal          @db.Decimal(5, 2)
-  priceRange   String           @map("price_range") @db.VarChar(5)
-  imageUrl     String?          @map("image_url") @db.VarChar(255)
-  bannerUrl    String?          @map("banner_url") @db.VarChar(255)
-  address      String           @db.Text
-  promoted     Boolean?         @default(false)
-  description  String?          @db.Text
-  status       RestaurantStatus @default(ACTIVE)
-  createdAt    DateTime?        @default(now()) @map("created_at")
-  updatedAt    DateTime?        @updatedAt @map("updated_at")
-
-  categories RestaurantCategory[]
-  foodItems  FoodItem[]
-  orders     Order[]
-  reviews    Review[]
-
-  @@map("restaurants")
-}
-
-model FoodCategory {
-  id       String  @id @db.VarChar(36)
-  name     String  @unique @db.VarChar(50)
-  icon     String? @db.VarChar(10)
-  imageUrl String? @map("image_url") @db.VarChar(255)
-
-  restaurants RestaurantCategory[]
-
-  @@map("food_categories")
-}
-
-model RestaurantCategory {
-  restaurantId String @map("restaurant_id") @db.VarChar(36)
-  categoryId   String @map("category_id") @db.VarChar(36)
-
-  restaurant Restaurant   @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  category   FoodCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-
-  @@id([restaurantId, categoryId])
-  @@map("restaurant_categories")
-}
-
-model FoodItem {
-  id           String  @id @db.VarChar(36)
-  restaurantId String  @map("restaurant_id") @db.VarChar(36)
-  name         String  @db.VarChar(100)
-  description  String? @db.Text
-  price        Decimal @db.Decimal(10, 2)
-  imageUrl     String? @map("image_url") @db.VarChar(255)
-  category     String  @db.VarChar(50)
-  rating       Decimal @default(0.00) @db.Decimal(3, 2)
-  reviewsCount Int     @default(0) @map("reviews_count")
-  popular      Boolean @default(false)
-  veg          Boolean @default(true)
-
-  restaurant Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  orderItems OrderItem[]
-  cartItems  CartItem[]
-  reviews    Review[]
-
-  @@map("food_items")
 }
 
 model Cart {
@@ -187,13 +108,16 @@ model Cart {
 }
 
 model CartItem {
-  id         String @id @db.VarChar(36)
-  cartId     String @map("cart_id") @db.VarChar(36)
-  foodItemId String @map("food_item_id") @db.VarChar(36)
-  quantity   Int
+  id             String  @id @db.VarChar(36)
+  cartId         String  @map("cart_id") @db.VarChar(36)
+  foodItemId     String  @map("food_item_id") @db.VarChar(36)
+  restaurantId   String? @map("restaurant_id") @db.VarChar(36)
+  restaurantName String? @map("restaurant_name") @db.VarChar(100)
+  itemName       String  @map("item_name") @db.VarChar(100)
+  price          Decimal @db.Decimal(10, 2)
+  quantity       Int
 
-  cart     Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  foodItem FoodItem @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
 
   @@unique([cartId, foodItemId])
   @@map("cart_items")
@@ -221,10 +145,9 @@ model Order {
   createdAt      DateTime?   @default(now()) @map("created_at")
   updatedAt      DateTime?   @updatedAt @map("updated_at")
 
-  user       User        @relation(fields: [userId], references: [id])
-  restaurant Restaurant  @relation(fields: [restaurantId], references: [id])
-  items      OrderItem[]
-  payment    Payment?
+  user    User        @relation(fields: [userId], references: [id])
+  items   OrderItem[]
+  payment Payment?
 
   @@map("orders")
 }
@@ -233,11 +156,11 @@ model OrderItem {
   id              String  @id @db.VarChar(36)
   orderId         String  @map("order_id") @db.VarChar(36)
   foodItemId      String  @map("food_item_id") @db.VarChar(36)
+  itemName        String  @map("item_name") @db.VarChar(100)
   quantity        Int
   priceAtPurchase Decimal @map("price_at_purchase") @db.Decimal(10, 2)
 
-  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  foodItem FoodItem @relation(fields: [foodItemId], references: [id])
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("order_items")
 }
@@ -260,35 +183,6 @@ model Payment {
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("payments")
-}
-
-model Review {
-  id           String   @id @db.VarChar(36)
-  userId       String   @map("user_id") @db.VarChar(36)
-  restaurantId String?  @map("restaurant_id") @db.VarChar(36)
-  foodItemId   String?  @map("food_item_id") @db.VarChar(36)
-  rating       Int
-  comment      String?  @db.Text
-  createdAt    DateTime @default(now()) @map("created_at")
-
-  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  foodItem   FoodItem?   @relation(fields: [foodItemId], references: [id], onDelete: Cascade)
-
-  @@map("reviews")
-}
-
-model Wishlist {
-  id        String   @id @db.VarChar(36)
-  userId    String   @map("user_id") @db.VarChar(36)
-  itemId    String   @map("item_id") @db.VarChar(36)
-  type      String   @db.VarChar(20)
-  createdAt DateTime @default(now()) @map("created_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, itemId, type], map: "uk_wishlist_user_item_type")
-  @@map("wishlist")
 }
 
 model DeliveryPartner {

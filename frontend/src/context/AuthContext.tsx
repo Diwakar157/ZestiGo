@@ -71,7 +71,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       persist(u, token);
     } catch (error: unknown) {
       console.error("AuthContext: registration failed with error:", error);
-      const axiosError = error as { response?: { data?: { message?: string, errors?: Record<string, string> } } };
+      const axiosError = error as {
+        response?: { data?: { message?: string; errors?: Record<string, string> } };
+      };
       console.error("AuthContext: Axios error response data:", axiosError?.response?.data);
       const message = axiosError?.response?.data?.message ?? "Registration failed";
       throw new ValidationError(message, axiosError?.response?.data?.errors);

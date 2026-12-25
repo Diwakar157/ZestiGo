@@ -21,12 +21,10 @@ interface Props {
   revenueData: RevenueDataPoint[];
   dailyOrders: AnalyticsDataPoint[];
   monthlySales: MonthlyData[];
-  topRestaurants: AnalyticsDataPoint[];
-  topFoodItems: AnalyticsDataPoint[];
   customerGrowth: AnalyticsDataPoint[];
 }
 
-export function AnalyticsContent({ revenueData, dailyOrders, monthlySales, topRestaurants, topFoodItems, customerGrowth }: Props) {
+export function AnalyticsContent({ revenueData, dailyOrders, monthlySales, customerGrowth }: Props) {
   return (
     <div className="space-y-6">
       <div>
@@ -125,47 +123,6 @@ export function AnalyticsContent({ revenueData, dailyOrders, monthlySales, topRe
           </CardContent>
         </Card>
 
-        {/* Top Restaurants */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Top Restaurants</CardTitle>
-            <CardDescription>By total order count</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topRestaurants} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(142, 10%, 90%)" />
-                  <XAxis type="number" tick={{ fontSize: 10 }} />
-                  <YAxis type="category" dataKey="label" tick={{ fontSize: 10 }} width={120} />
-                  <RechartsTooltip />
-                  <Bar dataKey="value" name="Orders" fill="hsl(43, 96%, 56%)" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Top Food Items */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Top Food Items</CardTitle>
-            <CardDescription>Most ordered items by quantity</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[280px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={topFoodItems} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(142, 10%, 90%)" />
-                  <XAxis type="number" tick={{ fontSize: 10 }} />
-                  <YAxis type="category" dataKey="label" tick={{ fontSize: 10 }} width={120} />
-                  <RechartsTooltip />
-                  <Bar dataKey="value" name="Quantity Sold" fill="hsl(12, 76%, 61%)" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

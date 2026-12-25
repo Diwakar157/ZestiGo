@@ -77,9 +77,7 @@ function Orders() {
 
     // Apply filter
     if (filter === "active") {
-      list = list.filter(
-        (o) => o.status !== "DELIVERED" && o.status !== "CANCELLED"
-      );
+      list = list.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELLED");
     } else if (filter === "delivered") {
       list = list.filter((o) => o.status === "DELIVERED");
     } else if (filter === "cancelled") {
@@ -90,9 +88,7 @@ function Orders() {
     if (search.trim()) {
       const q = search.toLowerCase();
       list = list.filter(
-        (o) =>
-          o.restaurantName.toLowerCase().includes(q) ||
-          o.id.toLowerCase().includes(q)
+        (o) => o.restaurantName.toLowerCase().includes(q) || o.id.toLowerCase().includes(q),
       );
     }
 
@@ -110,9 +106,7 @@ function Orders() {
     if (!orders) return { all: 0, active: 0, delivered: 0, cancelled: 0 };
     return {
       all: orders.length,
-      active: orders.filter(
-        (o) => o.status !== "DELIVERED" && o.status !== "CANCELLED"
-      ).length,
+      active: orders.filter((o) => o.status !== "DELIVERED" && o.status !== "CANCELLED").length,
       delivered: orders.filter((o) => o.status === "DELIVERED").length,
       cancelled: orders.filter((o) => o.status === "CANCELLED").length,
     };
@@ -127,9 +121,7 @@ function Orders() {
           icon={<XCircle className="size-7" />}
           title="Failed to load orders"
           description="Something went wrong. Please try again later."
-          action={
-            <Button onClick={() => window.location.reload()}>Retry</Button>
-          }
+          action={<Button onClick={() => window.location.reload()}>Retry</Button>}
         />
       </div>
     );
@@ -147,9 +139,9 @@ function Orders() {
               : "Your order history will appear here"}
           </p>
         </div>
-        <Link to="/restaurants" search={{ search: undefined, category: undefined }}>
+        <Link to="/">
           <Button variant="outline" size="sm">
-            <ShoppingBag className="size-4" /> Order More
+            <ShoppingBag className="size-4" /> Create Order
           </Button>
         </Link>
       </div>
@@ -161,7 +153,7 @@ function Orders() {
             title="No orders yet"
             description="When you place your first order, it will show up here."
             action={
-              <Link to="/restaurants" search={{ search: undefined, category: undefined }}>
+              <Link to="/">
                 <Button>Start Ordering</Button>
               </Link>
             }
@@ -182,7 +174,7 @@ function Orders() {
                     "inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-sm font-medium transition-all",
                     filter === tab.key
                       ? "bg-primary text-primary-foreground shadow-soft"
-                      : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground"
+                      : "bg-secondary text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
                   <Icon className="size-4" />
@@ -193,7 +185,7 @@ function Orders() {
                         "ml-0.5 rounded-full px-1.5 py-0.5 text-xs font-bold",
                         filter === tab.key
                           ? "bg-primary-foreground/20 text-primary-foreground"
-                          : "bg-border/50 text-muted-foreground"
+                          : "bg-border/50 text-muted-foreground",
                       )}
                     >
                       {count}
@@ -217,9 +209,7 @@ function Orders() {
               />
             </div>
             <button
-              onClick={() =>
-                setSort((s) => (s === "latest" ? "oldest" : "latest"))
-              }
+              onClick={() => setSort((s) => (s === "latest" ? "oldest" : "latest"))}
               className="inline-flex items-center gap-1.5 rounded-2xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground hover:bg-secondary transition-all whitespace-nowrap"
             >
               <ArrowUpDown className="size-4 text-muted-foreground" />
@@ -248,18 +238,15 @@ function Orders() {
 function OrderCard({ order }: { order: Order }) {
   const navigate = useNavigate();
   const reorder = useReorder();
-  const isActive =
-    order.status !== "DELIVERED" && order.status !== "CANCELLED";
+  const isActive = order.status !== "DELIVERED" && order.status !== "CANCELLED";
   const idx = steps.indexOf(order.status);
 
   const itemsSummary =
     order.items
       ?.slice(0, 3)
-      .map((i) => `${i.quantity}× ${i.food.name}`)
+      .map((i) => `${i.quantity}× ${i.name}`)
       .join(", ") +
-    (order.items && order.items.length > 3
-      ? ` +${order.items.length - 3} more`
-      : "");
+    (order.items && order.items.length > 3 ? ` +${order.items.length - 3} more` : "");
 
   async function handleReorder() {
     try {
@@ -277,7 +264,7 @@ function OrderCard({ order }: { order: Order }) {
       <div
         className={classNames(
           "flex items-center gap-2 px-6 py-2.5 text-xs font-bold uppercase tracking-wider",
-          statusColors[order.status]
+          statusColors[order.status],
         )}
       >
         {order.status === "DELIVERED" ? (
@@ -297,9 +284,7 @@ function OrderCard({ order }: { order: Order }) {
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-bold text-foreground truncate">
-              {order.restaurantName}
-            </h3>
+            <h3 className="text-lg font-bold text-foreground truncate">{order.restaurantName}</h3>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
               <span className="font-mono">{order.id}</span>
               <span>•</span>
@@ -316,9 +301,7 @@ function OrderCard({ order }: { order: Order }) {
             </div>
           </div>
           <div className="text-right shrink-0">
-            <span className="text-xl font-black text-primary">
-              {formatCurrency(order.total)}
-            </span>
+            <span className="text-xl font-black text-primary">{formatCurrency(order.total)}</span>
             {order.paymentStatus && (
               <p
                 className={classNames(
@@ -327,7 +310,7 @@ function OrderCard({ order }: { order: Order }) {
                     ? "text-primary"
                     : order.paymentStatus === "FAILED"
                       ? "text-destructive"
-                      : "text-amber-500"
+                      : "text-amber-500",
                 )}
               >
                 {order.paymentStatus === "SUCCESS"
@@ -342,9 +325,7 @@ function OrderCard({ order }: { order: Order }) {
 
         {/* Items summary */}
         {itemsSummary && (
-          <p className="mt-3 text-sm text-muted-foreground line-clamp-1">
-            {itemsSummary}
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground line-clamp-1">{itemsSummary}</p>
         )}
 
         {/* Mini Progress – active orders only */}
@@ -355,14 +336,14 @@ function OrderCard({ order }: { order: Order }) {
                 <div
                   className={classNames(
                     "size-2.5 rounded-full shrink-0 transition-all",
-                    i <= idx ? "bg-primary scale-110" : "bg-border"
+                    i <= idx ? "bg-primary scale-110" : "bg-border",
                   )}
                 />
                 {i < steps.length - 1 && (
                   <div
                     className={classNames(
                       "h-0.5 flex-1 rounded-full transition-all",
-                      i < idx ? "bg-primary" : "bg-border"
+                      i < idx ? "bg-primary" : "bg-border",
                     )}
                   />
                 )}
@@ -373,23 +354,16 @@ function OrderCard({ order }: { order: Order }) {
 
         {/* Actions */}
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border/50 pt-4">
-          <Link
-            to="/orders/$orderId"
-            params={{ orderId: order.id }}
-          >
+          <Link to="/orders/$orderId" params={{ orderId: order.id }}>
             <Button variant="outline" size="sm">
               <Eye className="size-3.5" /> View Details
             </Button>
           </Link>
 
           {isActive && (
-            <Link
-              to="/track-order/$orderId"
-              params={{ orderId: order.id }}
-            >
+            <Link to="/track-order/$orderId" params={{ orderId: order.id }}>
               <Button variant="hero" size="sm">
-                <MapPin className="size-3.5" /> Track Order{" "}
-                <ChevronRight className="size-3.5" />
+                <MapPin className="size-3.5" /> Track Order <ChevronRight className="size-3.5" />
               </Button>
             </Link>
           )}
@@ -401,12 +375,7 @@ function OrderCard({ order }: { order: Order }) {
               onClick={handleReorder}
               disabled={reorder.isPending}
             >
-              <RotateCcw
-                className={classNames(
-                  "size-3.5",
-                  reorder.isPending && "animate-spin"
-                )}
-              />
+              <RotateCcw className={classNames("size-3.5", reorder.isPending && "animate-spin")} />
               {reorder.isPending ? "Adding..." : "Reorder"}
             </Button>
           )}

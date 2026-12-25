@@ -35,14 +35,11 @@ export interface ButtonProps
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, block, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
-    return (
-      <Comp
-        ref={ref as any}
-        className={classNames(buttonVariants({ variant, size, block }), className)}
-        {...props}
-      />
-    );
+    const classes = classNames(buttonVariants({ variant, size, block }), className);
+    if (asChild) {
+      return <Slot ref={ref} className={classes} {...props} />;
+    }
+    return <button ref={ref} className={classes} {...props} />;
   },
 );
 Button.displayName = "Button";

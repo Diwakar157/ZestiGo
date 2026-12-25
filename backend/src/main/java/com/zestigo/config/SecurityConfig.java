@@ -48,7 +48,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers("/api/users/clerk-sync").permitAll()
-                .requestMatchers("/api/restaurants/**", "/api/foods/**", "/api/content/**").permitAll()
+                .requestMatchers("/api/content/**").permitAll()
                 .requestMatchers("/login/oauth2/**", "/oauth2/**").permitAll()
                 .requestMatchers("/api/payments/webhook").permitAll()
                 .requestMatchers("/health").permitAll()
@@ -80,6 +80,8 @@ public class SecurityConfig {
             frontendUrl,
             adminUrl,
             "http://localhost:8080",
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
             "http://localhost:3001"
         ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));

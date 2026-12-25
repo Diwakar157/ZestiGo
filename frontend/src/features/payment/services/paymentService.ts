@@ -34,9 +34,12 @@ export interface PaymentDto {
 
 export const paymentService = {
   async createRazorpayOrder(orderId: string): Promise<CreatePaymentOrderResponse> {
-    const response = await apiClient.post<CreatePaymentOrderResponse>("/api/payments/create-order", {
-      orderId,
-    });
+    const response = await apiClient.post<CreatePaymentOrderResponse>(
+      "/api/payments/create-order",
+      {
+        orderId,
+      },
+    );
     return response.data;
   },
 

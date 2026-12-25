@@ -12,7 +12,11 @@ interface LocationSearchProps {
  * Location search with autocomplete using free Nominatim API.
  * Replaces Google Places Autocomplete — no API key required.
  */
-export function LocationSearch({ onPlaceSelect, initialValue = "", className }: LocationSearchProps) {
+export function LocationSearch({
+  onPlaceSelect,
+  initialValue = "",
+  className,
+}: LocationSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState(initialValue);

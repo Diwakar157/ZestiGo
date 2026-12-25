@@ -19,30 +19,34 @@ export function setClerkTokenGetter(fn: () => Promise<string | null>) {
   _getToken = fn;
 }
 
-apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
-  if (_getToken) {
-    try {
-      const token = await _getToken();
-      if (token) config.headers.Authorization = `Bearer ${token}`;
-    } catch (err) {
-      console.error("[apiClient] Error getting auth token:", err);
+apiClient.interceptors.request.use(
+  async (config: InternalAxiosRequestConfig) => {
+    if (_getToken) {
+      try {
+        const token = await _getToken();
+        if (token) config.headers.Authorization = `Bearer ${token}`;
+      } catch (err) {
+        console.error("[apiClient] Error getting auth token:", err);
+      }
     }
-  }
-  return config;
-}, (error) => {
-  console.error("[apiClient] Request error:", error);
-  return Promise.reject(error);
-});
+    return config;
+  },
+  (error) => {
+    console.error("[apiClient] Request error:", error);
+    return Promise.reject(error);
+  },
+);
 
-apiClient.interceptors.response.use((response) => {
-  return response;
-}, (error) => {
-  console.error("[apiClient] Response error:", {
-    url: error.config?.url,
-    status: error.response?.status,
-    message: error.message,
-  });
-  return Promise.reject(error);
-});
-
-
+apiClient.interceptors.response.use(
+  (response) => {
+    return response;
+  },
+  (error) => {
+    console.error("[apiClient] Response error:", {
+      url: error.config?.url,
+      status: error.response?.status,
+      message: error.message,
+    });
+    return Promise.reject(error);
+  },
+);

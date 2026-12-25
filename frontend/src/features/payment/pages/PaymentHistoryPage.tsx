@@ -1,11 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
-import { CreditCard, Calendar, Clock, AlertCircle, CheckCircle2, ArrowRightLeft, ShieldAlert } from "lucide-react";
+import {
+  CreditCard,
+  Calendar,
+  Clock,
+  AlertCircle,
+  CheckCircle2,
+  ArrowRightLeft,
+  ShieldAlert,
+} from "lucide-react";
 import { paymentService } from "../services/paymentService";
 import { formatCurrency } from "@/utils/format";
 import { Link } from "@tanstack/react-router";
 
 export function PaymentHistoryPage() {
-  const { data: history, isLoading, error } = useQuery({
+  const {
+    data: history,
+    isLoading,
+    error,
+  } = useQuery({
     queryKey: ["payment-history"],
     queryFn: () => paymentService.getPaymentHistory(),
   });
@@ -16,7 +28,10 @@ export function PaymentHistoryPage() {
         <h1 className="text-3xl font-bold text-foreground">Transaction History</h1>
         <div className="mt-8 space-y-4">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 w-full animate-pulse rounded-2xl bg-card border border-border/50" />
+            <div
+              key={i}
+              className="h-24 w-full animate-pulse rounded-2xl bg-card border border-border/50"
+            />
           ))}
         </div>
       </div>
@@ -30,7 +45,9 @@ export function PaymentHistoryPage() {
           <ShieldAlert className="size-8" />
         </div>
         <h2 className="text-xl font-bold text-foreground">Failed to load history</h2>
-        <p className="text-muted-foreground text-sm mt-1">Please try again later or contact support.</p>
+        <p className="text-muted-foreground text-sm mt-1">
+          Please try again later or contact support.
+        </p>
       </div>
     );
   }
@@ -40,7 +57,9 @@ export function PaymentHistoryPage() {
       <div className="flex items-center justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold text-foreground tracking-tight">Transaction History</h1>
-          <p className="text-muted-foreground text-sm mt-1">View and track all your recent payments.</p>
+          <p className="text-muted-foreground text-sm mt-1">
+            View and track all your recent payments.
+          </p>
         </div>
         <div className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary">
           <ArrowRightLeft className="size-6" />
@@ -51,8 +70,13 @@ export function PaymentHistoryPage() {
         <div className="rounded-3xl bg-card border border-border/50 p-12 text-center shadow-soft">
           <CreditCard className="size-12 text-muted-foreground/50 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-foreground">No payments found</h3>
-          <p className="text-muted-foreground text-sm mt-1">Transactions will appear here once you place and pay for orders.</p>
-          <Link to="/" className="mt-5 inline-flex items-center text-sm font-medium text-primary hover:underline">
+          <p className="text-muted-foreground text-sm mt-1">
+            Transactions will appear here once you place and pay for orders.
+          </p>
+          <Link
+            to="/"
+            className="mt-5 inline-flex items-center text-sm font-medium text-primary hover:underline"
+          >
             Go order some food
           </Link>
         </div>
@@ -81,8 +105,8 @@ export function PaymentHistoryPage() {
                       payment.paymentStatus === "SUCCESS"
                         ? "bg-primary/10 text-primary"
                         : payment.paymentStatus === "FAILED"
-                        ? "bg-destructive/10 text-destructive"
-                        : "bg-amber-500/10 text-amber-500"
+                          ? "bg-destructive/10 text-destructive"
+                          : "bg-amber-500/10 text-amber-500"
                     }`}
                   >
                     {payment.paymentStatus === "SUCCESS" ? (
@@ -104,8 +128,8 @@ export function PaymentHistoryPage() {
                           payment.paymentStatus === "SUCCESS"
                             ? "bg-primary/10 text-primary"
                             : payment.paymentStatus === "FAILED"
-                            ? "bg-destructive/10 text-destructive"
-                            : "bg-amber-500/10 text-amber-500"
+                              ? "bg-destructive/10 text-destructive"
+                              : "bg-amber-500/10 text-amber-500"
                         }`}
                       >
                         {payment.paymentStatus}
@@ -134,7 +158,10 @@ export function PaymentHistoryPage() {
                     {formatCurrency(payment.amount)}
                   </span>
                   <span className="text-xs text-muted-foreground capitalize">
-                    via {payment.paymentMethod === "razorpay" ? "Card / Netbanking" : payment.paymentMethod}
+                    via{" "}
+                    {payment.paymentMethod === "razorpay"
+                      ? "Card / Netbanking"
+                      : payment.paymentMethod}
                   </span>
                 </div>
               </div>

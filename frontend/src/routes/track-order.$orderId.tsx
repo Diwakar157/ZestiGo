@@ -2,12 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useOrder } from "@/hooks/useOrders";
-import { ArrowLeft, CheckCircle2, MapPin, Bike, Store, Phone, HelpCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle2, MapPin, Bike, Phone, HelpCircle } from "lucide-react";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/Button";
-import { orderService } from "@/services/orderService";
 import { authService } from "@/services/authService";
 import { useMapReady } from "@/features/maps/hooks/useGoogleMaps";
 import { classNames, formatCurrency } from "@/utils/format";
@@ -23,7 +22,13 @@ export const Route = createFileRoute("/track-order/$orderId")({
   ),
 });
 
-const steps: OrderStatus[] = ["CONFIRMED", "PREPARING", "PICKED_UP", "OUT_FOR_DELIVERY", "DELIVERED"];
+const steps: OrderStatus[] = [
+  "CONFIRMED",
+  "PREPARING",
+  "PICKED_UP",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+];
 
 const statusDetails: Record<OrderStatus, { title: string; desc: string; eta: string }> = {
   PENDING_PAYMENT: {
@@ -102,7 +107,7 @@ function TrackOrder() {
       (a) =>
         a.line === order.address ||
         order.address.includes(a.line) ||
-        a.line.includes(order.address)
+        a.line.includes(order.address),
     );
 
     const userLat = matchedAddr?.latitude ?? 12.9715987;
@@ -229,7 +234,12 @@ function TrackOrder() {
     }).addTo(map);
 
     // Only draw driver if order is not delivered/cancelled yet
-    if (order && order.status !== "DELIVERED" && order.status !== "CANCELLED" && order.status !== "PENDING_PAYMENT") {
+    if (
+      order &&
+      order.status !== "DELIVERED" &&
+      order.status !== "CANCELLED" &&
+      order.status !== "PENDING_PAYMENT"
+    ) {
       driverMarkerRef.current = L.marker(coords.driver, { icon: driverIcon })
         .addTo(map)
         .bindPopup("<b>Delivery Partner</b><br/>On their way!");
@@ -243,7 +253,6 @@ function TrackOrder() {
     setTimeout(() => {
       map.invalidateSize();
     }, 200);
-
   }, [isMapReady, coords, order]);
 
   // Clean up map on unmount
@@ -304,12 +313,15 @@ function TrackOrder() {
                 </span>
                 <h1 className="text-xl font-bold text-foreground mt-2">{currentDetails.title}</h1>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Estimated Delivery: <span className="font-semibold text-foreground">{currentDetails.eta}</span>
+                  Estimated Delivery:{" "}
+                  <span className="font-semibold text-foreground">{currentDetails.eta}</span>
                 </p>
               </div>
               <div className="bg-secondary/80 p-3 rounded-2xl border border-border/20 text-center shrink-0">
                 <Bike className="size-6 text-primary mx-auto" />
-                <span className="text-[10px] text-muted-foreground font-semibold mt-1 block">ZestiGo Flash</span>
+                <span className="text-[10px] text-muted-foreground font-semibold mt-1 block">
+                  ZestiGo Flash
+                </span>
               </div>
             </div>
             <p className="text-sm text-muted-foreground mt-4 border-t border-border pt-4 leading-relaxed">
@@ -319,7 +331,9 @@ function TrackOrder() {
 
           {/* Vertical Stepper */}
           <div className="rounded-3xl bg-card p-6 shadow-card border border-border">
-            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider mb-6">Delivery Progress</h2>
+            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider mb-6">
+              Delivery Progress
+            </h2>
             <div className="relative pl-8 space-y-8">
               {/* Vertical line connector */}
               <div className="absolute left-[15px] top-2 bottom-2 w-0.5 bg-secondary" />
@@ -333,7 +347,6 @@ function TrackOrder() {
               {steps.map((s, idx) => {
                 const isCompleted = idx < activeIdx;
                 const isActive = idx === activeIdx;
-                const isPending = idx > activeIdx;
                 const details = statusDetails[s];
 
                 return (
@@ -345,8 +358,8 @@ function TrackOrder() {
                         isCompleted
                           ? "bg-primary border-primary text-primary-foreground"
                           : isActive
-                          ? "bg-card border-primary text-primary shadow-soft scale-110"
-                          : "bg-card border-secondary text-muted-foreground"
+                            ? "bg-card border-primary text-primary shadow-soft scale-110"
+                            : "bg-card border-secondary text-muted-foreground",
                       )}
                     >
                       {isCompleted ? (
@@ -362,7 +375,11 @@ function TrackOrder() {
                       <h3
                         className={classNames(
                           "font-bold text-sm transition-colors duration-300",
-                          isActive ? "text-foreground" : isCompleted ? "text-muted-foreground font-medium" : "text-muted-foreground/60"
+                          isActive
+                            ? "text-foreground"
+                            : isCompleted
+                              ? "text-muted-foreground font-medium"
+                              : "text-muted-foreground/60",
                         )}
                       >
                         {details.title}
@@ -370,7 +387,7 @@ function TrackOrder() {
                       <p
                         className={classNames(
                           "text-xs mt-0.5 leading-relaxed",
-                          isActive ? "text-muted-foreground" : "text-muted-foreground/50"
+                          isActive ? "text-muted-foreground" : "text-muted-foreground/50",
                         )}
                       >
                         {details.desc}
@@ -430,23 +447,33 @@ function TrackOrder() {
             <h2 className="text-base font-bold text-foreground mb-4">Order Summary</h2>
             <div className="flex justify-between items-start pb-4 border-b border-border mb-4">
               <div>
-                <span className="text-xs text-muted-foreground uppercase tracking-wider block">Restaurant</span>
-                <span className="font-semibold text-foreground text-sm">{order.restaurantName}</span>
+                <span className="text-xs text-muted-foreground uppercase tracking-wider block">
+                  Restaurant
+                </span>
+                <span className="font-semibold text-foreground text-sm">
+                  {order.restaurantName}
+                </span>
               </div>
               <div className="text-right">
-                <span className="text-xs text-muted-foreground uppercase tracking-wider block">Total bill</span>
-                <span className="font-bold text-primary text-sm">{formatCurrency(order.total)}</span>
+                <span className="text-xs text-muted-foreground uppercase tracking-wider block">
+                  Total bill
+                </span>
+                <span className="font-bold text-primary text-sm">
+                  {formatCurrency(order.total)}
+                </span>
               </div>
             </div>
 
             <div className="space-y-3">
-              <span className="text-xs text-muted-foreground uppercase tracking-wider block">Items Ordered</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider block">
+                Items Ordered
+              </span>
               {order.items?.map((item) => (
-                <div key={item.food.id} className="flex justify-between text-sm text-foreground">
+                <div key={item.foodItemId} className="flex justify-between text-sm text-foreground">
                   <span className="text-muted-foreground">
-                    {item.quantity} × {item.food.name}
+                    {item.quantity} × {item.name}
                   </span>
-                  <span className="font-medium">{formatCurrency(item.food.price * item.quantity)}</span>
+                  <span className="font-medium">{formatCurrency(item.price * item.quantity)}</span>
                 </div>
               ))}
             </div>

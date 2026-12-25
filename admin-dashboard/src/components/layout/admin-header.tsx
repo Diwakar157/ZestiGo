@@ -23,20 +23,25 @@ export function AdminHeader() {
   const [readIds, setReadIds] = useState<string[]>([]);
 
   useEffect(() => {
-    // Read readIds from localStorage
-    const saved = localStorage.getItem("zestigo_read_notifications");
-    if (saved) {
-      try {
-        setReadIds(JSON.parse(saved));
-      } catch (e) {
-        console.error(e);
+    let active = true;
+
+    // Read readIds from localStorage asynchronously to avoid SSR hydration mismatch and cascading effect renders
+    const timer = setTimeout(() => {
+      if (!active) return;
+      const saved = localStorage.getItem("zestigo_read_notifications");
+      if (saved) {
+        try {
+          setReadIds(JSON.parse(saved));
+        } catch (e) {
+          console.error(e);
+        }
       }
-    }
+    }, 0);
 
     async function fetchNotifications() {
       try {
         const data = await getNotifications();
-        setNotifications(data);
+        if (active) setNotifications(data);
       } catch (error) {
         console.error("Failed to load notifications", error);
       }
@@ -46,7 +51,11 @@ export function AdminHeader() {
 
     // Poll every 30 seconds for new alerts
     const interval = setInterval(fetchNotifications, 30000);
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      clearInterval(interval);
+    };
   }, []);
 
   const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;

@@ -83,9 +83,9 @@ export function serializePrisma<T>(data: T): T {
       return Number(data.toString()) as unknown as T;
     }
 
-    const serialized: Record<string, any> = {};
+    const serialized: Record<string, unknown> = {};
     for (const key of Object.keys(data)) {
-      serialized[key] = serializePrisma((data as any)[key]);
+      serialized[key] = serializePrisma((data as Record<string, unknown>)[key]);
     }
     return serialized as unknown as T;
   }

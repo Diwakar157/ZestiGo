@@ -4,13 +4,11 @@ import com.zestigo.dto.CartItemDto;
 import com.zestigo.dto.CartRequest;
 import com.zestigo.entity.Cart;
 import com.zestigo.entity.CartItem;
-import com.zestigo.entity.FoodItem;
 import com.zestigo.entity.User;
 import com.zestigo.exception.ResourceNotFoundException;
 import com.zestigo.mapper.CartMapper;
 import com.zestigo.repository.CartItemRepository;
 import com.zestigo.repository.CartRepository;
-import com.zestigo.repository.FoodItemRepository;
 import com.zestigo.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,14 +30,12 @@ public class CartService {
     private final CartRepository cartRepository;
     private final CartItemRepository cartItemRepository;
     private final UserRepository userRepository;
-    private final FoodItemRepository foodItemRepository;
 
     public CartService(CartRepository cartRepository, CartItemRepository cartItemRepository,
-                       UserRepository userRepository, FoodItemRepository foodItemRepository) {
+                       UserRepository userRepository) {
         this.cartRepository = cartRepository;
         this.cartItemRepository = cartItemRepository;
         this.userRepository = userRepository;
-        this.foodItemRepository = foodItemRepository;
     }
 
     private Cart getOrCreateCart(String email) {
@@ -68,21 +64,30 @@ public class CartService {
     public List<CartItemDto> addItemToCart(String email, CartRequest request) {
         log.info("Authenticated user: {}", email);
         Cart cart = getOrCreateCart(email);
-        FoodItem foodItem = foodItemRepository.findById(request.getFoodItemId())
-                .orElseThrow(() -> new ResourceNotFoundException("Food item not found"));
-        log.info("Food item found: {}", foodItem.getId());
 
-        Optional<CartItem> existingItemOpt = cartItemRepository.findByCartIdAndFoodItemId(cart.getId(), foodItem.getId());
+        Optional<CartItem> existingItemOpt = cartItemRepository.findByCartIdAndFoodItemId(cart.getId(), request.getFoodItemId());
 
         if (existingItemOpt.isPresent()) {
             CartItem existingItem = existingItemOpt.get();
             existingItem.setQuantity(existingItem.getQuantity() + request.getQuantity());
+            existingItem.setItemName(request.getName());
+            existingItem.setPrice(request.getPrice());
+            if (request.getRestaurantId() != null) {
+                existingItem.setRestaurantId(request.getRestaurantId());
+            }
+            if (request.getRestaurantName() != null) {
+                existingItem.setRestaurantName(request.getRestaurantName());
+            }
             cartItemRepository.save(existingItem);
         } else {
             CartItem newItem = CartItem.builder()
                     .id(UUID.randomUUID().toString())
                     .cart(cart)
-                    .foodItem(foodItem)
+                    .foodItemId(request.getFoodItemId())
+                    .restaurantId(request.getRestaurantId())
+                    .restaurantName(request.getRestaurantName())
+                    .itemName(request.getName())
+                    .price(request.getPrice())
                     .quantity(request.getQuantity())
                     .build();
             cartItemRepository.save(newItem);

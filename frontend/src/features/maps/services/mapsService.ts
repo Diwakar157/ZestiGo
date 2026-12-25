@@ -91,7 +91,9 @@ export function getCurrentPosition(): Promise<{ lat: number; lng: number }> {
       (error) => {
         switch (error.code) {
           case error.PERMISSION_DENIED:
-            reject(new Error("Location permission denied. Please enable it in your browser settings."));
+            reject(
+              new Error("Location permission denied. Please enable it in your browser settings."),
+            );
             break;
           case error.POSITION_UNAVAILABLE:
             reject(new Error("Location information is unavailable."));

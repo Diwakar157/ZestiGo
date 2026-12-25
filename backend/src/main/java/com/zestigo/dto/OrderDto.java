@@ -9,6 +9,7 @@ public class OrderDto {
     private BigDecimal total;
     private String status;
     private String createdAt;
+    private String restaurantId;
     private String restaurantName;
     private String address;
     private String paymentMethod;
@@ -17,19 +18,19 @@ public class OrderDto {
     public OrderDto() {
     }
 
-    public OrderDto(String id, List<CartItemDto> items, BigDecimal total, String status, String createdAt, String restaurantName, String address, String paymentMethod, String paymentStatus) {
+    public OrderDto(String id, List<CartItemDto> items, BigDecimal total, String status, String createdAt, String restaurantId, String restaurantName, String address, String paymentMethod, String paymentStatus) {
         this.id = id;
         this.items = items;
         this.total = total;
         this.status = status;
         this.createdAt = createdAt;
+        this.restaurantId = restaurantId;
         this.restaurantName = restaurantName;
         this.address = address;
         this.paymentMethod = paymentMethod;
         this.paymentStatus = paymentStatus;
     }
 
-    // Getters and Setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 
@@ -45,6 +46,9 @@ public class OrderDto {
     public String getCreatedAt() { return createdAt; }
     public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
 
+    public String getRestaurantId() { return restaurantId; }
+    public void setRestaurantId(String restaurantId) { this.restaurantId = restaurantId; }
+
     public String getRestaurantName() { return restaurantName; }
     public void setRestaurantName(String restaurantName) { this.restaurantName = restaurantName; }
 
@@ -57,7 +61,6 @@ public class OrderDto {
     public String getPaymentStatus() { return paymentStatus; }
     public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
 
-    // Builder
     public static OrderDtoBuilder builder() {
         return new OrderDtoBuilder();
     }
@@ -68,6 +71,7 @@ public class OrderDto {
         private BigDecimal total;
         private String status;
         private String createdAt;
+        private String restaurantId;
         private String restaurantName;
         private String address;
         private String paymentMethod;
@@ -78,13 +82,14 @@ public class OrderDto {
         public OrderDtoBuilder total(BigDecimal total) { this.total = total; return this; }
         public OrderDtoBuilder status(String status) { this.status = status; return this; }
         public OrderDtoBuilder createdAt(String createdAt) { this.createdAt = createdAt; return this; }
+        public OrderDtoBuilder restaurantId(String restaurantId) { this.restaurantId = restaurantId; return this; }
         public OrderDtoBuilder restaurantName(String restaurantName) { this.restaurantName = restaurantName; return this; }
         public OrderDtoBuilder address(String address) { this.address = address; return this; }
         public OrderDtoBuilder paymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; return this; }
         public OrderDtoBuilder paymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; return this; }
 
         public OrderDto build() {
-            return new OrderDto(id, items, total, status, createdAt, restaurantName, address, paymentMethod, paymentStatus);
+            return new OrderDto(id, items, total, status, createdAt, restaurantId, restaurantName, address, paymentMethod, paymentStatus);
         }
     }
 }

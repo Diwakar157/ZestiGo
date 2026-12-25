@@ -8,12 +8,14 @@ export const Route = createFileRoute("/payment-failure")({
     amount: Number(s.amount) || 0,
   }),
   head: () => ({ meta: [{ title: "Payment Failed — Zestigo" }] }),
-  component: () => {
-    const { orderId, amount } = Route.useSearch();
-    return (
-      <ProtectedRoute>
-        <PaymentFailurePage orderId={orderId} amount={amount} />
-      </ProtectedRoute>
-    );
-  },
+  component: PaymentFailureRoute,
 });
+
+function PaymentFailureRoute() {
+  const { orderId, amount } = Route.useSearch();
+  return (
+    <ProtectedRoute>
+      <PaymentFailurePage orderId={orderId} amount={amount} />
+    </ProtectedRoute>
+  );
+}

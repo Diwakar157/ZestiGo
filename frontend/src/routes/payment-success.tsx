@@ -9,12 +9,14 @@ export const Route = createFileRoute("/payment-success")({
     amount: Number(s.amount) || 0,
   }),
   head: () => ({ meta: [{ title: "Payment Successful — Zestigo" }] }),
-  component: () => {
-    const { orderId, paymentId, amount } = Route.useSearch();
-    return (
-      <ProtectedRoute>
-        <PaymentSuccessPage orderId={orderId} paymentId={paymentId} amount={amount} />
-      </ProtectedRoute>
-    );
-  },
+  component: PaymentSuccessRoute,
 });
+
+function PaymentSuccessRoute() {
+  const { orderId, paymentId, amount } = Route.useSearch();
+  return (
+    <ProtectedRoute>
+      <PaymentSuccessPage orderId={orderId} paymentId={paymentId} amount={amount} />
+    </ProtectedRoute>
+  );
+}

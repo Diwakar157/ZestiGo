@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
+import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/Button";
 import { PaymentButton } from "../components/PaymentButton";
 import { toast } from "sonner";
@@ -24,7 +24,7 @@ export function PaymentFailurePage({ orderId, amount }: PaymentFailurePageProps)
     });
   }
 
-  function handleRetryFailure(err: any) {
+  function handleRetryFailure(err: unknown) {
     console.error("Retry payment failed:", err);
     toast.error("Retry payment failed. Please try again.");
   }
@@ -38,7 +38,8 @@ export function PaymentFailurePage({ orderId, amount }: PaymentFailurePageProps)
 
         <h1 className="text-2xl font-bold text-foreground mb-2">Payment Failed</h1>
         <p className="text-muted-foreground text-sm mb-6">
-          We couldn't process your payment. This could be due to a network interruption or insufficient funds.
+          We couldn't process your payment. This could be due to a network interruption or
+          insufficient funds.
         </p>
 
         <div className="w-full space-y-3 rounded-2xl bg-secondary/50 p-5 mb-8 text-left text-sm border border-border/20">

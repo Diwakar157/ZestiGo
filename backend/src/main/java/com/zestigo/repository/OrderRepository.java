@@ -9,9 +9,9 @@ import java.util.List;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, String> {
-    @EntityGraph(attributePaths = {"items", "items.foodItem"})
+    @EntityGraph(attributePaths = {"items"})
     List<Order> findByUserIdOrderByCreatedAtDesc(String userId);
 
-    @EntityGraph(attributePaths = {"items", "items.foodItem", "payment"})
+    @EntityGraph(attributePaths = {"items", "payment"})
     java.util.Optional<Order> findById(String id);
 }

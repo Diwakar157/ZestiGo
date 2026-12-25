@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient, type Query } from "@tanstack/react-query";
 import { orderService } from "@/services/orderService";
 import type { CartItem, Order } from "@/utils/types";
 
@@ -11,7 +11,7 @@ export function useMyOrders() {
 
 export function useOrder(
   orderId: string,
-  refetchInterval: number | false | ((query: any) => number | false) = false
+  refetchInterval: number | false | ((query: Query<Order, Error>) => number | false) = false,
 ) {
   return useQuery<Order>({
     queryKey: ["order", orderId],

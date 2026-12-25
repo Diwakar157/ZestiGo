@@ -4,7 +4,6 @@ import { useAuth } from "@clerk/tanstack-react-start";
 import { Bike, ChevronRight, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { orderService } from "@/services/orderService";
-import { classNames } from "@/utils/format";
 import type { OrderStatus } from "@/utils/types";
 
 const statusLabels: Record<OrderStatus, string> = {
@@ -35,7 +34,7 @@ export function FloatingTracker() {
       o.status === "CONFIRMED" ||
       o.status === "PREPARING" ||
       o.status === "PICKED_UP" ||
-      o.status === "OUT_FOR_DELIVERY"
+      o.status === "OUT_FOR_DELIVERY",
   );
 
   // Reset dismissed state if active order changes

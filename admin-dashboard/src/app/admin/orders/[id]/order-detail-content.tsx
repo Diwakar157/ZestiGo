@@ -17,6 +17,7 @@ import type { OrderStatus } from "@prisma/client";
 interface Props {
   order: {
     id: string;
+    restaurantId: string;
     restaurantName: string;
     totalAmount: { toString(): string };
     status: string;
@@ -24,12 +25,12 @@ interface Props {
     createdAt: Date | null;
     updatedAt: Date | null;
     user: { id: string; name: string; email: string; avatar: string | null; phone: string | null };
-    restaurant: { id: string; name: string; imageUrl: string | null; address: string };
     items: Array<{
       id: string;
+      foodItemId: string;
+      itemName: string;
       quantity: number;
       priceAtPurchase: { toString(): string };
-      foodItem: { id: string; name: string; imageUrl: string | null; price: { toString(): string }; category: string };
     }>;
     payment: {
       paymentMethod: string;
@@ -76,7 +77,9 @@ export function OrderDetailContent({ order }: Props) {
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle className="text-base">Order from {order.restaurantName}</CardTitle>
+              <CardTitle className="text-base">
+                Order from {order.restaurantName} ({order.restaurantId})
+              </CardTitle>
               <CardDescription className="flex items-center gap-1 mt-1">
                 <Clock className="h-3 w-3" /> {formatDateTime(order.createdAt)}
               </CardDescription>
@@ -89,8 +92,8 @@ export function OrderDetailContent({ order }: Props) {
               {order.items.map((item) => (
                 <div key={item.id} className="flex items-center justify-between rounded-lg border p-3">
                   <div>
-                    <p className="font-medium">{item.foodItem.name}</p>
-                    <p className="text-xs text-muted-foreground">{item.foodItem.category} • Qty: {item.quantity}</p>
+                    <p className="font-medium">{item.itemName}</p>
+                    <p className="text-xs text-muted-foreground">Item ID: {item.foodItemId} • Qty: {item.quantity}</p>
                   </div>
                   <p className="font-medium">{formatCurrency(item.priceAtPurchase.toString())}</p>
                 </div>

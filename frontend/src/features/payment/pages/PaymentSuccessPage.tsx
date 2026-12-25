@@ -16,10 +16,11 @@ export function PaymentSuccessPage({ orderId, paymentId, amount }: PaymentSucces
         <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary mb-6 animate-bounce">
           <CheckCircle2 className="size-10" />
         </div>
-        
+
         <h1 className="text-2xl font-bold text-foreground mb-2">Order Confirmed!</h1>
         <p className="text-muted-foreground text-sm mb-6">
-          Your payment was processed successfully. We've received your order and the kitchen is getting started.
+          Your payment was processed successfully. We've received your order and the kitchen is
+          getting started.
         </p>
 
         <div className="w-full space-y-3 rounded-2xl bg-secondary/50 p-5 mb-8 text-left text-sm border border-border/20">

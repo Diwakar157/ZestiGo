@@ -27,6 +27,7 @@ export async function getOrders({
       { id: { contains: search } },
       { user: { name: { contains: search } } },
       { restaurantName: { contains: search } },
+      { restaurantId: { contains: search } },
     ];
   }
 
@@ -38,12 +39,7 @@ export async function getOrders({
       orderBy: { createdAt: "desc" },
       include: {
         user: { select: { id: true, name: true, email: true, avatar: true } },
-        restaurant: { select: { id: true, name: true, imageUrl: true } },
-        items: {
-          include: {
-            foodItem: { select: { id: true, name: true, imageUrl: true, price: true } },
-          },
-        },
+        items: true,
         payment: true,
       },
     }),
@@ -64,12 +60,7 @@ export async function getOrderById(id: string) {
     where: { id },
     include: {
       user: { select: { id: true, name: true, email: true, avatar: true, phone: true } },
-      restaurant: { select: { id: true, name: true, imageUrl: true, address: true } },
-      items: {
-        include: {
-          foodItem: { select: { id: true, name: true, imageUrl: true, price: true, category: true } },
-        },
-      },
+      items: true,
       payment: true,
     },
   });

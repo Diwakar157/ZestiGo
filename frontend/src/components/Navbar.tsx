@@ -1,20 +1,13 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Heart, Menu, Moon, ShoppingCart, Sun, User, UtensilsCrossed, X } from "lucide-react";
-import {
-  SignInButton,
-  SignUpButton,
-  UserButton,
-  useAuth,
-} from "@clerk/tanstack-react-start";
+import { Menu, Moon, ShoppingCart, Sun, User, UtensilsCrossed, X } from "lucide-react";
+import { SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/tanstack-react-start";
 import { useCart } from "@/context/CartContext";
 import { useTheme } from "@/context/ThemeContext";
-import { classNames } from "@/utils/format";
 import { Button } from "./Button";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/restaurants", label: "Restaurants" },
   { to: "/orders", label: "My Orders" },
   { to: "/offers", label: "Offers" },
   { to: "/support", label: "Support" },
@@ -62,15 +55,6 @@ export function Navbar() {
           >
             {theme === "light" ? <Moon className="size-5" /> : <Sun className="size-5" />}
           </button>
-
-          {/* Wishlist */}
-          <Link
-            to="/wishlist"
-            aria-label="Wishlist"
-            className="hidden size-10 items-center justify-center rounded-2xl text-foreground transition-colors hover:bg-secondary sm:flex"
-          >
-            <Heart className="size-5" />
-          </Link>
 
           {/* Cart */}
           <Link
@@ -140,15 +124,6 @@ export function Navbar() {
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                to="/wishlist"
-                onClick={() => setOpen(false)}
-                className="block rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
-              >
-                Wishlist
-              </Link>
-            </li>
             <li className="pt-2 space-y-2">
               {!isSignedIn ? (
                 <>

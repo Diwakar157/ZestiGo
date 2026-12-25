@@ -1,12 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import type { DashboardStats, RevenueDataPoint, OrderStatusCount } from "@/types";
-
 import { serializePrisma } from "@/lib/utils";
 
 export async function getDashboardStats(): Promise<DashboardStats> {
   const [
     totalUsers,
-    totalRestaurants,
     totalOrders,
     revenueResult,
     pendingOrders,
@@ -14,7 +12,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     activeDeliveryPartners,
   ] = await Promise.all([
     prisma.user.count(),
-    prisma.restaurant.count(),
     prisma.order.count(),
     prisma.order.aggregate({ _sum: { totalAmount: true } }),
     prisma.order.count({ where: { status: { in: ["PENDING_PAYMENT", "CONFIRMED", "PREPARING"] } } }),
@@ -24,7 +21,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
   return {
     totalUsers,
-    totalRestaurants,
     totalOrders,
     totalRevenue: revenueResult._sum.totalAmount?.toNumber() ?? 0,
     pendingOrders,
@@ -78,7 +74,6 @@ export async function getRecentOrders(limit: number = 10) {
     orderBy: { createdAt: "desc" },
     include: {
       user: { select: { id: true, name: true, email: true, avatar: true } },
-      restaurant: { select: { id: true, name: true, imageUrl: true } },
     },
   });
   return serializePrisma(data);

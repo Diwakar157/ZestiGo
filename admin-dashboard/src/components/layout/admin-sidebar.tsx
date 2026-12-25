@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   ShoppingBag,
-  Store,
   Users,
   Truck,
   BarChart3,
@@ -21,7 +20,6 @@ import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/comp
 const navItems = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
   { label: "Orders", href: "/admin/orders", icon: ShoppingBag },
-  { label: "Restaurants", href: "/admin/restaurants", icon: Store },
   { label: "Users", href: "/admin/users", icon: Users },
   { label: "Delivery", href: "/admin/delivery", icon: Truck },
   { label: "Analytics", href: "/admin/analytics", icon: BarChart3 },

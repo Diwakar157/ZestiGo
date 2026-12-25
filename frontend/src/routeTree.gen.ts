@@ -9,10 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WishlistRouteImport } from './routes/wishlist'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as RestaurantsRouteImport } from './routes/restaurants'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PaymentSuccessRouteImport } from './routes/payment-success'
@@ -25,16 +23,9 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TrackOrderOrderIdRouteImport } from './routes/track-order.$orderId'
-import { Route as RestaurantIdRouteImport } from './routes/restaurant.$id'
 import { Route as OrdersOrderIdRouteImport } from './routes/orders.$orderId'
 import { Route as Oauth2RedirectRouteImport } from './routes/oauth2.redirect'
-import { Route as FoodIdRouteImport } from './routes/food.$id'
 
-const WishlistRoute = WishlistRouteImport.update({
-  id: '/wishlist',
-  path: '/wishlist',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SupportRoute = SupportRouteImport.update({
   id: '/support',
   path: '/support',
@@ -43,11 +34,6 @@ const SupportRoute = SupportRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RestaurantsRoute = RestaurantsRouteImport.update({
-  id: '/restaurants',
-  path: '/restaurants',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -110,11 +96,6 @@ const TrackOrderOrderIdRoute = TrackOrderOrderIdRouteImport.update({
   path: '/track-order/$orderId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RestaurantIdRoute = RestaurantIdRouteImport.update({
-  id: '/restaurant/$id',
-  path: '/restaurant/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
   id: '/$orderId',
   path: '/$orderId',
@@ -123,11 +104,6 @@ const OrdersOrderIdRoute = OrdersOrderIdRouteImport.update({
 const Oauth2RedirectRoute = Oauth2RedirectRouteImport.update({
   id: '/oauth2/redirect',
   path: '/oauth2/redirect',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FoodIdRoute = FoodIdRouteImport.update({
-  id: '/food/$id',
-  path: '/food/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -143,14 +119,10 @@ export interface FileRoutesByFullPath {
   '/payment-success': typeof PaymentSuccessRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
-  '/restaurants': typeof RestaurantsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
-  '/wishlist': typeof WishlistRoute
-  '/food/$id': typeof FoodIdRoute
   '/oauth2/redirect': typeof Oauth2RedirectRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
-  '/restaurant/$id': typeof RestaurantIdRoute
   '/track-order/$orderId': typeof TrackOrderOrderIdRoute
 }
 export interface FileRoutesByTo {
@@ -165,14 +137,10 @@ export interface FileRoutesByTo {
   '/payment-success': typeof PaymentSuccessRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
-  '/restaurants': typeof RestaurantsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
-  '/wishlist': typeof WishlistRoute
-  '/food/$id': typeof FoodIdRoute
   '/oauth2/redirect': typeof Oauth2RedirectRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
-  '/restaurant/$id': typeof RestaurantIdRoute
   '/track-order/$orderId': typeof TrackOrderOrderIdRoute
 }
 export interface FileRoutesById {
@@ -188,14 +156,10 @@ export interface FileRoutesById {
   '/payment-success': typeof PaymentSuccessRoute
   '/profile': typeof ProfileRoute
   '/register': typeof RegisterRoute
-  '/restaurants': typeof RestaurantsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/support': typeof SupportRoute
-  '/wishlist': typeof WishlistRoute
-  '/food/$id': typeof FoodIdRoute
   '/oauth2/redirect': typeof Oauth2RedirectRoute
   '/orders/$orderId': typeof OrdersOrderIdRoute
-  '/restaurant/$id': typeof RestaurantIdRoute
   '/track-order/$orderId': typeof TrackOrderOrderIdRoute
 }
 export interface FileRouteTypes {
@@ -212,14 +176,10 @@ export interface FileRouteTypes {
     | '/payment-success'
     | '/profile'
     | '/register'
-    | '/restaurants'
     | '/sitemap.xml'
     | '/support'
-    | '/wishlist'
-    | '/food/$id'
     | '/oauth2/redirect'
     | '/orders/$orderId'
-    | '/restaurant/$id'
     | '/track-order/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -234,14 +194,10 @@ export interface FileRouteTypes {
     | '/payment-success'
     | '/profile'
     | '/register'
-    | '/restaurants'
     | '/sitemap.xml'
     | '/support'
-    | '/wishlist'
-    | '/food/$id'
     | '/oauth2/redirect'
     | '/orders/$orderId'
-    | '/restaurant/$id'
     | '/track-order/$orderId'
   id:
     | '__root__'
@@ -256,14 +212,10 @@ export interface FileRouteTypes {
     | '/payment-success'
     | '/profile'
     | '/register'
-    | '/restaurants'
     | '/sitemap.xml'
     | '/support'
-    | '/wishlist'
-    | '/food/$id'
     | '/oauth2/redirect'
     | '/orders/$orderId'
-    | '/restaurant/$id'
     | '/track-order/$orderId'
   fileRoutesById: FileRoutesById
 }
@@ -279,25 +231,14 @@ export interface RootRouteChildren {
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   ProfileRoute: typeof ProfileRoute
   RegisterRoute: typeof RegisterRoute
-  RestaurantsRoute: typeof RestaurantsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SupportRoute: typeof SupportRoute
-  WishlistRoute: typeof WishlistRoute
-  FoodIdRoute: typeof FoodIdRoute
   Oauth2RedirectRoute: typeof Oauth2RedirectRoute
-  RestaurantIdRoute: typeof RestaurantIdRoute
   TrackOrderOrderIdRoute: typeof TrackOrderOrderIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/wishlist': {
-      id: '/wishlist'
-      path: '/wishlist'
-      fullPath: '/wishlist'
-      preLoaderRoute: typeof WishlistRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/support': {
       id: '/support'
       path: '/support'
@@ -310,13 +251,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/restaurants': {
-      id: '/restaurants'
-      path: '/restaurants'
-      fullPath: '/restaurants'
-      preLoaderRoute: typeof RestaurantsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -403,13 +337,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackOrderOrderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/restaurant/$id': {
-      id: '/restaurant/$id'
-      path: '/restaurant/$id'
-      fullPath: '/restaurant/$id'
-      preLoaderRoute: typeof RestaurantIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/orders/$orderId': {
       id: '/orders/$orderId'
       path: '/$orderId'
@@ -422,13 +349,6 @@ declare module '@tanstack/react-router' {
       path: '/oauth2/redirect'
       fullPath: '/oauth2/redirect'
       preLoaderRoute: typeof Oauth2RedirectRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/food/$id': {
-      id: '/food/$id'
-      path: '/food/$id'
-      fullPath: '/food/$id'
-      preLoaderRoute: typeof FoodIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -457,13 +377,9 @@ const rootRouteChildren: RootRouteChildren = {
   PaymentSuccessRoute: PaymentSuccessRoute,
   ProfileRoute: ProfileRoute,
   RegisterRoute: RegisterRoute,
-  RestaurantsRoute: RestaurantsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SupportRoute: SupportRoute,
-  WishlistRoute: WishlistRoute,
-  FoodIdRoute: FoodIdRoute,
   Oauth2RedirectRoute: Oauth2RedirectRoute,
-  RestaurantIdRoute: RestaurantIdRoute,
   TrackOrderOrderIdRoute: TrackOrderOrderIdRoute,
 }
 export const routeTree = rootRouteImport
